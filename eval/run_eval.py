@@ -87,7 +87,7 @@ def to_markdown(s: dict, rows: list[dict]) -> str:
     d, t = s["decisions"], s["seconds_per_invoice"]
     out = [f"# Run `{s['label']}`", "",
            f"{s['started']} · commit `{s['commit']}` · split `{s['split']}` · "
-           f"text model `{s['text_model']}` · scan model `{s['vision_model']}`", "",
+           f"text model `{s['text_model']}` · scan model `{s['vision_model']}` · OCR check `{s['ocr_model']}`", "",
            "## Decisions", "",
            "| | Count |", "|---|---|",
            f"| Invoices | {s['invoices']} |",
@@ -127,11 +127,12 @@ def main():
 
     truth = [t for t in json.loads((ROOT / "testset" / "truth.json").read_text("utf-8"))
              if t["split"] == args.split and (not args.only or t["id"] in args.only)]
-    erp, text_model, vision_model, policy, reviewer = build()
+    erp, text_model, vision_model, ocr_model, policy, reviewer = build()
     out_dir = ROOT / "results" / args.label
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = {"label": args.label, "split": args.split, "started": datetime.now().isoformat(timespec="seconds"),
             "commit": git_commit(), "text_model": text_model.name, "vision_model": vision_model.name,
+            "ocr_model": ocr_model.name if ocr_model else None,
             "policy": {k: str(v) for k, v in asdict(policy).items()}}
 
     rows = []
@@ -140,7 +141,7 @@ def main():
         idle = power.mean_watts(0, time.perf_counter())
         for t in truth:
             t0 = time.perf_counter()
-            res = process(ROOT / t["file"], erp, text_model, vision_model, policy, reviewer)
+            res = process(ROOT / t["file"], erp, text_model, vision_model, ocr_model, policy, reviewer)
             t1 = time.perf_counter()
             inv = normalise(res.raw) if res.raw else None
             scores = score_fields(inv, t["fields"])

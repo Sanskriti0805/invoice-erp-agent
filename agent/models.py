@@ -41,18 +41,31 @@ class OllamaModel:
     options: dict = field(default_factory=dict)
 
     def read(self, prompt: str, schema: dict, image_png: bytes | None = None) -> tuple[dict, Usage]:
+        """Ask for JSON that fits `schema`."""
+        content, usage = self._chat(prompt, image_png, schema)
+        try:
+            return json.loads(content), usage
+        except json.JSONDecodeError as e:
+            raise ModelError(f"{self.name}: output was not JSON: {e}") from e
+
+    def transcribe(self, image_png: bytes, prompt: str = "Text Recognition:") -> tuple[str, Usage]:
+        """Plain text of a page image, for OCR models."""
+        return self._chat(prompt, image_png, None)
+
+    def _chat(self, prompt: str, image_png: bytes | None, schema: dict | None) -> tuple[str, Usage]:
         message = {"role": "user", "content": prompt}
         if image_png is not None:
             message["images"] = [base64.b64encode(image_png).decode()]
         body = {
             "model": self.name,
             "messages": [message],
-            "format": schema,          # constrain the output to this JSON schema
             "stream": False,
             "think": False,
             "keep_alive": "10m",
             "options": {"temperature": 0, "seed": 0, "num_ctx": self.num_ctx, **self.options},
         }
+        if schema is not None:
+            body["format"] = schema    # constrain the output to this JSON schema
         t0 = time.perf_counter()
         r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
         if r.status_code == 400 and "think" in r.text:   # model has no thinking switch
@@ -64,6 +77,6 @@ class OllamaModel:
         data = r.json()
         usage = Usage(self.name, seconds, data.get("prompt_eval_count", 0), data.get("eval_count", 0), 1)
         try:
-            return json.loads(data["message"]["content"]), usage
-        except (KeyError, json.JSONDecodeError) as e:
-            raise ModelError(f"{self.name}: output was not JSON: {e}") from e
+            return data["message"]["content"], usage
+        except KeyError as e:
+            raise ModelError(f"{self.name}: no message in the response") from e

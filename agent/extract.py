@@ -4,8 +4,9 @@ Two paths:
   text   the PDF has a text layer. The words are laid out as they sit on the page and the
          model reads that text. Every value it returns must then be found in the text.
   image  the PDF is a scan. The page is rendered to a picture and a vision model reads it.
-         There is no text to check against, so the scan is read twice at two sizes and the
-         two readings must agree.
+         A separate OCR model transcribes the same picture, and every value the vision model
+         returned must be found in that transcript: two different readers have to agree.
+         (Without an OCR model, the scan is read twice at two sizes and the readings compared.)
 
 The model only copies what is printed. It is never asked whether the invoice is correct.
 """
@@ -101,6 +102,14 @@ def render_png(page: pymupdf.Page, dpi: int) -> bytes:
     return page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY).tobytes("png")
 
 
+def page_tiles(page: pymupdf.Page, dpi: int) -> list[bytes]:
+    """Top and bottom of the page, overlapping. On a full page the OCR model sometimes skipped
+    the whole header block; on two smaller pictures it did not."""
+    r = page.rect
+    clips = [pymupdf.Rect(0, 0, r.width, r.height * 0.36), pymupdf.Rect(0, r.height * 0.30, r.width, r.height)]
+    return [page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY, clip=c).tobytes("png") for c in clips]
+
+
 def _squash(s: str) -> str:
     return re.sub(r"\s+", "", s).lower()
 
@@ -139,7 +148,7 @@ def _same_reading(a: dict, b: dict) -> list[str]:
 
 
 def extract(pdf_path: str | Path, text_model: OllamaModel, vision_model: OllamaModel,
-            dpis: tuple[int, int] = (130, 170)) -> Extraction:
+            ocr_model: OllamaModel | None = None, dpis: tuple[int, int] = (130, 170)) -> Extraction:
     doc = pymupdf.open(pdf_path)
     page = doc[0]
     text = layout_text(page)
@@ -149,8 +158,18 @@ def extract(pdf_path: str | Path, text_model: OllamaModel, vision_model: OllamaM
             problems = [f"value_not_in_document:{f}" for f in ungrounded(raw, text)]
             return Extraction(raw, "text", text, problems, usage)
 
+        picture = render_png(page, dpis[1])
+        if ocr_model is not None:
+            raw, usage = vision_model.read(PROMPT, SCHEMA, picture)
+            transcript = ""
+            for tile in page_tiles(page, dpis[1]):
+                part, usage2 = ocr_model.transcribe(tile)
+                transcript += part + "\n"
+                usage.add(usage2)
+            problems = [f"scan_readers_disagree:{f}" for f in ungrounded(raw, transcript)]
+            return Extraction(raw, "image", transcript, problems, usage)
         first, usage = vision_model.read(PROMPT, SCHEMA, render_png(page, dpis[0]))
-        second, usage2 = vision_model.read(PROMPT, SCHEMA, render_png(page, dpis[1]))
+        second, usage2 = vision_model.read(PROMPT, SCHEMA, picture)
         usage.add(usage2)
         problems = [f"scan_readings_disagree:{f}" for f in _same_reading(first, second)]
         return Extraction(second, "image", None, problems, usage)

@@ -65,14 +65,15 @@ def reasons_html(reasons: list[Reason], inv: Invoice | None, mode: str) -> str:
 
 
 def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: OllamaModel,
-            policy: Policy, reviewer_id: int, today: date | None = None) -> Result:
+            ocr_model: OllamaModel | None, policy: Policy, reviewer_id: int,
+            today: date | None = None) -> Result:
     t_start = time.perf_counter()
     today = today or date.today()
     erp_calls0, erp_seconds0 = erp.calls, erp.seconds
     res = Result(file=str(pdf), decision="hold", reasons=[])
 
     # 1. read
-    ex: Extraction = extract(pdf, text_model, vision_model)
+    ex: Extraction = extract(pdf, text_model, vision_model, ocr_model)
     res.mode, res.raw = ex.mode, ex.raw
     if ex.usage:
         res.model_seconds = ex.usage.seconds
@@ -145,13 +146,15 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
 def build(policy: Policy | None = None):
     load_env()
     erp = Odoo()
-    text_model = OllamaModel(os.environ["TEXT_MODEL"])
-    vision_model = OllamaModel(os.environ["VISION_MODEL"])
+    text_model = OllamaModel(os.environ.get("TEXT_MODEL", "bonsai-2:9b"))
+    vision_model = OllamaModel(os.environ.get("VISION_MODEL", "bonsai-2:9b"))
+    ocr_name = os.environ.get("OCR_MODEL", "glm-ocr")
+    ocr_model = OllamaModel(ocr_name) if ocr_name else None
     reviewer = erp.reviewer_id(os.environ.get("REVIEWER_LOGIN", "admin"))
-    return erp, text_model, vision_model, policy or Policy(), reviewer
+    return erp, text_model, vision_model, ocr_model, policy or Policy(), reviewer
 
 
 if __name__ == "__main__":
-    erp, tm, vm, policy, reviewer = build()
+    erp, tm, vm, om, policy, reviewer = build()
     for path in sys.argv[1:]:
-        print(json.dumps(asdict(process(path, erp, tm, vm, policy, reviewer)), indent=1, ensure_ascii=False))
+        print(json.dumps(asdict(process(path, erp, tm, vm, om, policy, reviewer)), indent=1, ensure_ascii=False))

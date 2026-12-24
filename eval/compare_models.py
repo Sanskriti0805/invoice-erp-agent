@@ -7,6 +7,7 @@ readings to results/model-comparison/. The measured set is never touched here.
 """
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 
@@ -17,13 +18,15 @@ from agent.normalise import normalise
 from .score import ALL_FIELDS, score_fields
 
 ROOT = Path(__file__).resolve().parent.parent
+OCR_MODEL = os.environ.get("OCR_MODEL", "glm-ocr")   # set to "" to compare without the OCR check
 
 
 def run(text_name: str, vision_name: str, truth: list[dict], out_dir: Path) -> dict:
     text_model, vision_model = OllamaModel(text_name), OllamaModel(vision_name)
+    ocr_model = OllamaModel(OCR_MODEL) if OCR_MODEL else None
     rows = []
     for t in truth:
-        ex = extract(ROOT / t["file"], text_model, vision_model)
+        ex = extract(ROOT / t["file"], text_model, vision_model, ocr_model)
         inv = normalise(ex.raw) if ex.raw else None
         scores = score_fields(inv, t["fields"])
         rows.append({

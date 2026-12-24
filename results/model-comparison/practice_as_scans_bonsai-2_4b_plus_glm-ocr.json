@@ -1,0 +1,95 @@
+[
+ {
+  "id": "P01",
+  "layout": "metabox",
+  "wrong": [
+   "gross_total",
+   "line_descriptions"
+  ],
+  "problems": [
+   "scan_readers_disagree:net_total",
+   "scan_readers_disagree:gross_total"
+  ],
+  "seconds": 10.7
+ },
+ {
+  "id": "P02",
+  "layout": "classic",
+  "wrong": [
+   "po_number"
+  ],
+  "problems": [],
+  "seconds": 8.5
+ },
+ {
+  "id": "P03",
+  "layout": "metabox",
+  "wrong": [],
+  "problems": [
+   "scan_readers_disagree:supplier_name",
+   "scan_readers_disagree:invoice_number",
+   "scan_readers_disagree:invoice_date"
+  ],
+  "seconds": 8.7
+ },
+ {
+  "id": "P04",
+  "layout": "qtyfirst",
+  "wrong": [
+   "po_number"
+  ],
+  "problems": [
+   "scan_readers_disagree:net_total",
+   "scan_readers_disagree:gross_total",
+   "scan_readers_disagree:lines[2].amount",
+   "scan_readers_disagree:lines[4].amount"
+  ],
+  "seconds": 11.2
+ },
+ {
+  "id": "P05",
+  "layout": "minimal",
+  "wrong": [],
+  "problems": [],
+  "seconds": 7.8
+ },
+ {
+  "id": "P06",
+  "layout": "metabox",
+  "wrong": [],
+  "problems": [
+   "scan_readers_disagree:supplier_name",
+   "scan_readers_disagree:invoice_number",
+   "scan_readers_disagree:invoice_date"
+  ],
+  "seconds": 8.2
+ },
+ {
+  "id": "P07",
+  "layout": "rechnung",
+  "wrong": [],
+  "problems": [],
+  "seconds": 9.8
+ },
+ {
+  "id": "P08",
+  "layout": "classic",
+  "wrong": [],
+  "problems": [],
+  "seconds": 8.3
+ },
+ {
+  "id": "P09",
+  "layout": "rechnung",
+  "wrong": [],
+  "problems": [],
+  "seconds": 9.8
+ },
+ {
+  "id": "P10",
+  "layout": "minimal",
+  "wrong": [],
+  "problems": [],
+  "seconds": 6.6
+ }
+]
