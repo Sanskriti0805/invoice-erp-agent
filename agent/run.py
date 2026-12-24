@@ -1,0 +1,157 @@
+"""One invoice, start to finish.
+
+    python -m agent.run path/to/invoice.pdf
+
+read  ->  look up supplier, purchase order, earlier bills  ->  check  ->  write to Odoo
+
+What ends up in Odoo:
+  no reasons to hold        a vendor bill linked to the purchase order, posted
+  any reason to hold        a draft vendor bill with the PDF, a note listing the reasons,
+                            and a to-do for the reviewer
+  duplicate invoice number  no new bill. The PDF and a note go on the bill that already exists.
+"""
+import html
+import json
+import os
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import date
+from decimal import Decimal as D
+from pathlib import Path
+
+from .checks import ErpFacts, Policy, Reason, match_lines, match_supplier, run_checks
+from .erp import Odoo, OdooError
+from .extract import Extraction, extract
+from .models import OllamaModel
+from .normalise import Invoice, normalise
+
+
+@dataclass
+class Result:
+    file: str
+    decision: str                       # "post" or "hold"
+    reasons: list[str]
+    bill_id: int | None = None
+    bill_name: str | None = None
+    bill_state: str | None = None
+    mode: str | None = None             # "text" or "image"
+    raw: dict | None = None             # what the model returned
+    model_seconds: float = 0.0
+    erp_seconds: float = 0.0
+    total_seconds: float = 0.0
+    prompt_tokens: int = 0
+    output_tokens: int = 0
+    erp_calls: int = 0
+    errors: list[str] = field(default_factory=list)
+
+
+def load_env(path: Path = Path(__file__).resolve().parent.parent / ".env") -> None:
+    if path.exists():
+        for line in path.read_text("utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, _, v = line.partition("=")
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+def reasons_html(reasons: list[Reason], inv: Invoice | None, mode: str) -> str:
+    items = "".join(f"<li><b>{html.escape(r.code)}</b>: {html.escape(r.detail)}</li>" for r in reasons)
+    read = ""
+    if inv is not None:
+        read = (f"<p>Read from the {'scan' if mode == 'image' else 'PDF'}: invoice "
+                f"{html.escape(str(inv.invoice_number))}, dated {inv.invoice_date}, "
+                f"order {html.escape(str(inv.po_number))}, total {inv.gross_total} {inv.currency}.</p>")
+    return f"<p>Held by the invoice agent. Not posted because:</p><ul>{items}</ul>{read}"
+
+
+def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: OllamaModel,
+            policy: Policy, reviewer_id: int, today: date | None = None) -> Result:
+    t_start = time.perf_counter()
+    today = today or date.today()
+    erp_calls0, erp_seconds0 = erp.calls, erp.seconds
+    res = Result(file=str(pdf), decision="hold", reasons=[])
+
+    # 1. read
+    ex: Extraction = extract(pdf, text_model, vision_model)
+    res.mode, res.raw = ex.mode, ex.raw
+    if ex.usage:
+        res.model_seconds = ex.usage.seconds
+        res.prompt_tokens, res.output_tokens = ex.usage.prompt_tokens, ex.usage.output_tokens
+    inv = normalise(ex.raw) if ex.raw else None
+
+    reasons: list[Reason] = []
+    supplier = po = matched = None
+    same_number: list[dict] = []
+    try:
+        if inv is None:
+            reasons = [Reason(*p.partition(":")[::2]) for p in ex.problems] or [Reason("model_error", "no reading")]
+        else:
+            # 2. look up
+            supplier = match_supplier(inv.supplier_name, erp.suppliers(), policy.supplier_match_threshold)
+            po = erp.purchase_order(inv.po_number) if inv.po_number else None
+            if supplier and inv.invoice_number:
+                same_number = erp.bills_with_number(supplier.id, inv.invoice_number)
+            matched = match_lines(inv, po, policy.line_match_threshold) if po else None
+            # 3. check
+            reasons = run_checks(inv, ex.problems, ErpFacts(supplier, po, same_number), policy, today, matched)
+
+        # 4. write
+        if same_number:
+            # Never create a second bill for an invoice number the ERP already has.
+            original = same_number[0]
+            res.bill_id, res.bill_name, res.bill_state = original["id"], original["name"], original["state"]
+            erp.attach_pdf(original["id"], pdf)
+            erp.note(original["id"], "<p>The invoice agent received this invoice number again "
+                                     f"({html.escape(Path(pdf).name)}). No second bill was created.</p>"
+                                     + reasons_html(reasons, inv, ex.mode))
+        else:
+            empty = Invoice(None, None, None, None, None, [], None, None, None, None)
+            bill_id = erp.create_draft_bill(inv or empty, supplier, po, matched)
+            res.bill_id = bill_id
+            erp.attach_pdf(bill_id, pdf)
+            bill = erp.bill(bill_id)
+            if inv is not None and inv.gross_total is not None:
+                if abs(D(str(bill["amount_total"])) - inv.gross_total) > policy.amount_tolerance:
+                    reasons.append(Reason("erp_total_mismatch",
+                                          f"Odoo computes {bill['amount_total']}, invoice says {inv.gross_total}"))
+            if reasons:
+                erp.note(bill_id, reasons_html(reasons, inv, ex.mode))
+                erp.todo(bill_id, f"Review held invoice: {reasons[0].code}", reviewer_id)
+            else:
+                erp.post_bill(bill_id)          # last step, on purpose
+                res.decision = "post"
+            bill = erp.bill(bill_id)
+            res.bill_name, res.bill_state = bill["name"], bill["state"]
+    except OdooError as e:
+        # The ERP refused or was unreachable. Nothing is posted; the invoice stays with a human.
+        reasons = reasons + [Reason("erp_error", str(e))]
+        res.errors.append(str(e))
+        res.decision = "hold"
+        if res.bill_id:
+            try:
+                st = erp.bill(res.bill_id)
+                res.bill_name, res.bill_state = st["name"], st["state"]
+            except OdooError:
+                pass
+
+    res.reasons = [str(r) for r in reasons]
+    res.erp_calls = erp.calls - erp_calls0
+    res.erp_seconds = round(erp.seconds - erp_seconds0, 3)
+    res.model_seconds = round(res.model_seconds, 3)
+    res.total_seconds = round(time.perf_counter() - t_start, 3)
+    return res
+
+
+def build(policy: Policy | None = None):
+    load_env()
+    erp = Odoo()
+    text_model = OllamaModel(os.environ["TEXT_MODEL"])
+    vision_model = OllamaModel(os.environ["VISION_MODEL"])
+    reviewer = erp.reviewer_id(os.environ.get("REVIEWER_LOGIN", "admin"))
+    return erp, text_model, vision_model, policy or Policy(), reviewer
+
+
+if __name__ == "__main__":
+    erp, tm, vm, policy, reviewer = build()
+    for path in sys.argv[1:]:
+        print(json.dumps(asdict(process(path, erp, tm, vm, policy, reviewer)), indent=1, ensure_ascii=False))

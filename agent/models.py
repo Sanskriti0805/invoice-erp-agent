@@ -1,0 +1,69 @@
+"""The one place that talks to a language model.
+
+Everything else calls `Model.read(...)` and gets back a dict plus usage figures, so a second
+provider (a cloud API, another local runtime) is a new class here and nothing else changes.
+"""
+import base64
+import json
+import os
+import time
+from dataclasses import dataclass, field
+
+import requests
+
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
+
+
+@dataclass
+class Usage:
+    model: str
+    seconds: float = 0.0
+    prompt_tokens: int = 0
+    output_tokens: int = 0
+    calls: int = 0
+
+    def add(self, other: "Usage") -> None:
+        self.seconds += other.seconds
+        self.prompt_tokens += other.prompt_tokens
+        self.output_tokens += other.output_tokens
+        self.calls += other.calls
+
+
+class ModelError(RuntimeError):
+    """The model did not return usable JSON. The caller holds the invoice for a human."""
+
+
+@dataclass
+class OllamaModel:
+    name: str
+    num_ctx: int = 8192
+    timeout: int = 600
+    options: dict = field(default_factory=dict)
+
+    def read(self, prompt: str, schema: dict, image_png: bytes | None = None) -> tuple[dict, Usage]:
+        message = {"role": "user", "content": prompt}
+        if image_png is not None:
+            message["images"] = [base64.b64encode(image_png).decode()]
+        body = {
+            "model": self.name,
+            "messages": [message],
+            "format": schema,          # constrain the output to this JSON schema
+            "stream": False,
+            "think": False,
+            "keep_alive": "10m",
+            "options": {"temperature": 0, "seed": 0, "num_ctx": self.num_ctx, **self.options},
+        }
+        t0 = time.perf_counter()
+        r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
+        if r.status_code == 400 and "think" in r.text:   # model has no thinking switch
+            body.pop("think")
+            r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
+        seconds = time.perf_counter() - t0
+        if r.status_code != 200:
+            raise ModelError(f"{self.name}: HTTP {r.status_code}: {r.text[:300]}")
+        data = r.json()
+        usage = Usage(self.name, seconds, data.get("prompt_eval_count", 0), data.get("eval_count", 0), 1)
+        try:
+            return json.loads(data["message"]["content"]), usage
+        except (KeyError, json.JSONDecodeError) as e:
+            raise ModelError(f"{self.name}: output was not JSON: {e}") from e

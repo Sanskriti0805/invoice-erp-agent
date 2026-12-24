@@ -1,0 +1,2612 @@
+[
+ {
+  "id": "P01",
+  "file": "testset/practice/P01.pdf",
+  "split": "practice",
+  "category": "scan",
+  "variant": 0,
+  "scan": true,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": "P00044",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110872",
+   "invoice_date": "2026-12-04",
+   "po_number": "P00044",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 12,
+     "unit_price": "38.90",
+     "amount": "466.80"
+    },
+    {
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 45,
+     "unit_price": "21.30",
+     "amount": "958.50"
+    }
+   ],
+   "net_total": "1425.30",
+   "tax_rate": "8.1",
+   "tax_amount": "115.45",
+   "gross_total": "1540.75"
+  }
+ },
+ {
+  "id": "P02",
+  "file": "testset/practice/P02.pdf",
+  "split": "practice",
+  "category": "clean",
+  "variant": 0,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00016",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0424",
+   "invoice_date": "2026-11-08",
+   "po_number": "P00016",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 172,
+     "unit_price": "14.50",
+     "amount": "2494.00"
+    },
+    {
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 2,
+     "unit_price": "118.00",
+     "amount": "236.00"
+    },
+    {
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 46,
+     "unit_price": "3.20",
+     "amount": "147.20"
+    }
+   ],
+   "net_total": "2877.20",
+   "tax_rate": "8.1",
+   "tax_amount": "233.05",
+   "gross_total": "3110.25"
+  }
+ },
+ {
+  "id": "P03",
+  "file": "testset/practice/P03.pdf",
+  "split": "practice",
+  "category": "over_bill",
+  "variant": 0,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00043",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "quantity_over_po"
+  ],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88221",
+   "invoice_date": "2026-11-08",
+   "po_number": "P00043",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 135,
+     "unit_price": "12.80",
+     "amount": "1728.00"
+    },
+    {
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 57,
+     "unit_price": "34.50",
+     "amount": "1966.50"
+    },
+    {
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 25,
+     "unit_price": "28.40",
+     "amount": "710.00"
+    }
+   ],
+   "net_total": "4404.50",
+   "tax_rate": "8.1",
+   "tax_amount": "356.76",
+   "gross_total": "4761.26"
+  }
+ },
+ {
+  "id": "P04",
+  "file": "testset/practice/P04.pdf",
+  "split": "practice",
+  "category": "clean",
+  "variant": 1,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00063",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1196",
+   "invoice_date": "2026-10-19",
+   "po_number": "P00063",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 9,
+     "unit_price": "31.20",
+     "amount": "280.80"
+    },
+    {
+     "description": "Cutting fluid concentrate, water miscible, 20 l canister",
+     "quantity": 16,
+     "unit_price": "96.00",
+     "amount": "1536.00"
+    },
+    {
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 54,
+     "unit_price": "9.85",
+     "amount": "531.90"
+    },
+    {
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 34,
+     "unit_price": "58.50",
+     "amount": "1989.00"
+    }
+   ],
+   "net_total": "4337.70",
+   "tax_rate": "8.1",
+   "tax_amount": "351.35",
+   "gross_total": "4689.05"
+  }
+ },
+ {
+  "id": "P05",
+  "file": "testset/practice/P05.pdf",
+  "split": "practice",
+  "category": "arithmetic",
+  "variant": 0,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00018",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "arithmetic_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00876",
+   "invoice_date": "2026-11-28",
+   "po_number": "P00018",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 46,
+     "unit_price": "64.00",
+     "amount": "2944.00"
+    },
+    {
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 30,
+     "unit_price": "4.70",
+     "amount": "141.00"
+    }
+   ],
+   "net_total": "3085.00",
+   "tax_rate": "8.1",
+   "tax_amount": "249.89",
+   "gross_total": "3344.89"
+  }
+ },
+ {
+  "id": "P06",
+  "file": "testset/practice/P06.pdf",
+  "split": "practice",
+  "category": "clean",
+  "variant": 3,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00005",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88229",
+   "invoice_date": "2026-10-19",
+   "po_number": "P00005",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 202,
+     "unit_price": "16.90",
+     "amount": "3413.80"
+    },
+    {
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 148,
+     "unit_price": "5.90",
+     "amount": "873.20"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 227,
+     "unit_price": "2.15",
+     "amount": "488.05"
+    }
+   ],
+   "net_total": "4775.05",
+   "tax_rate": "8.1",
+   "tax_amount": "386.78",
+   "gross_total": "5161.83"
+  }
+ },
+ {
+  "id": "P07",
+  "file": "testset/practice/P07.pdf",
+  "split": "practice",
+  "category": "clean",
+  "variant": 2,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00046",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10348",
+   "invoice_date": "2026-12-13",
+   "po_number": "P00046",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 98,
+     "unit_price": "0.78",
+     "amount": "76.44"
+    },
+    {
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 198,
+     "unit_price": "1.25",
+     "amount": "247.50"
+    },
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 216,
+     "unit_price": "3.40",
+     "amount": "734.40"
+    }
+   ],
+   "net_total": "1058.34",
+   "tax_rate": "8.1",
+   "tax_amount": "85.73",
+   "gross_total": "1144.07"
+  }
+ },
+ {
+  "id": "P08",
+  "file": "testset/practice/P08.pdf",
+  "split": "practice",
+  "category": "no_po",
+  "variant": 0,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00002",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "no_po_reference"
+  ],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0418",
+   "invoice_date": "2026-11-11",
+   "po_number": null,
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 10,
+     "unit_price": "249.00",
+     "amount": "2490.00"
+    },
+    {
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 15,
+     "unit_price": "14.50",
+     "amount": "217.50"
+    },
+    {
+     "description": "Copy paper A4 80 g, box of 5 reams",
+     "quantity": 42,
+     "unit_price": "24.90",
+     "amount": "1045.80"
+    }
+   ],
+   "net_total": "3753.30",
+   "tax_rate": "8.1",
+   "tax_amount": "304.02",
+   "gross_total": "4057.32"
+  }
+ },
+ {
+  "id": "P09",
+  "file": "testset/practice/P09.pdf",
+  "split": "practice",
+  "category": "duplicate",
+  "variant": 0,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00046",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "duplicate_invoice"
+  ],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10348",
+   "invoice_date": "2026-12-13",
+   "po_number": "P00046",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 98,
+     "unit_price": "0.78",
+     "amount": "76.44"
+    },
+    {
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 198,
+     "unit_price": "1.25",
+     "amount": "247.50"
+    },
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 216,
+     "unit_price": "3.40",
+     "amount": "734.40"
+    }
+   ],
+   "net_total": "1058.34",
+   "tax_rate": "8.1",
+   "tax_amount": "85.73",
+   "gross_total": "1144.07"
+  }
+ },
+ {
+  "id": "P10",
+  "file": "testset/practice/P10.pdf",
+  "split": "practice",
+  "category": "clean",
+  "variant": 4,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00013",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00883",
+   "invoice_date": "2026-11-27",
+   "po_number": "P00013",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 47,
+     "unit_price": "39.50",
+     "amount": "1856.50"
+    }
+   ],
+   "net_total": "1856.50",
+   "tax_rate": "8.1",
+   "tax_amount": "150.38",
+   "gross_total": "2006.88"
+  }
+ },
+ {
+  "id": "T001",
+  "file": "testset/invoices/T001.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 17,
+  "scan": false,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": "P00017",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110874",
+   "invoice_date": "2026-11-10",
+   "po_number": "P00017",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Leitungsschutzschalter B16 1-polig",
+     "quantity": 8,
+     "unit_price": "6.45",
+     "amount": "51.60"
+    },
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 16,
+     "unit_price": "38.90",
+     "amount": "622.40"
+    },
+    {
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 20,
+     "unit_price": "21.30",
+     "amount": "426.00"
+    }
+   ],
+   "net_total": "1100.00",
+   "tax_rate": "8.1",
+   "tax_amount": "89.10",
+   "gross_total": "1189.10"
+  }
+ },
+ {
+  "id": "T002",
+  "file": "testset/invoices/T002.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 19,
+  "scan": false,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": "P00037",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110885",
+   "invoice_date": "2026-11-03",
+   "po_number": "P00037",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 2,
+     "unit_price": "112.50",
+     "amount": "225.00"
+    },
+    {
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 24,
+     "unit_price": "21.30",
+     "amount": "511.20"
+    },
+    {
+     "description": "Not-Aus-Taster mit Gehäuse",
+     "quantity": 19,
+     "unit_price": "27.80",
+     "amount": "528.20"
+    },
+    {
+     "description": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+     "quantity": 23,
+     "unit_price": "84.00",
+     "amount": "1932.00"
+    },
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 57,
+     "unit_price": "38.90",
+     "amount": "2217.30"
+    }
+   ],
+   "net_total": "5413.70",
+   "tax_rate": "8.1",
+   "tax_amount": "438.51",
+   "gross_total": "5852.21"
+  }
+ },
+ {
+  "id": "T003",
+  "file": "testset/invoices/T003.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 5,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00035",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00921",
+   "invoice_date": "2026-11-10",
+   "po_number": "P00035",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 79,
+     "unit_price": "11.60",
+     "amount": "916.40"
+    },
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 9,
+     "unit_price": "39.50",
+     "amount": "355.50"
+    },
+    {
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 32,
+     "unit_price": "64.00",
+     "amount": "2048.00"
+    }
+   ],
+   "net_total": "3319.90",
+   "tax_rate": "8.1",
+   "tax_amount": "268.91",
+   "gross_total": "3588.81"
+  }
+ },
+ {
+  "id": "T004",
+  "file": "testset/invoices/T004.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 20,
+  "scan": false,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": "P00059",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110886",
+   "invoice_date": "2026-11-03",
+   "po_number": "P00059",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Leitungsschutzschalter B16 1-polig",
+     "quantity": 33,
+     "unit_price": "6.45",
+     "amount": "212.85"
+    },
+    {
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 16,
+     "unit_price": "21.30",
+     "amount": "340.80"
+    },
+    {
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 10,
+     "unit_price": "112.50",
+     "amount": "1125.00"
+    },
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 8,
+     "unit_price": "38.90",
+     "amount": "311.20"
+    },
+    {
+     "description": "Not-Aus-Taster mit Gehäuse",
+     "quantity": 26,
+     "unit_price": "27.80",
+     "amount": "722.80"
+    }
+   ],
+   "net_total": "2712.65",
+   "tax_rate": "8.1",
+   "tax_amount": "219.72",
+   "gross_total": "2932.37"
+  }
+ },
+ {
+  "id": "T005",
+  "file": "testset/invoices/T005.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 9,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00056",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10355",
+   "invoice_date": "2026-12-06",
+   "po_number": "P00056",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 10,
+     "unit_price": "18.60",
+     "amount": "186.00"
+    },
+    {
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 9,
+     "unit_price": "1.85",
+     "amount": "16.65"
+    }
+   ],
+   "net_total": "202.65",
+   "tax_rate": "8.1",
+   "tax_amount": "16.41",
+   "gross_total": "219.06"
+  }
+ },
+ {
+  "id": "T006",
+  "file": "testset/invoices/T006.pdf",
+  "split": "test",
+  "category": "arithmetic",
+  "variant": 1,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00008",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "arithmetic_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0435",
+   "invoice_date": "2026-11-04",
+   "po_number": "P00008",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 217,
+     "unit_price": "19.80",
+     "amount": "4336.50"
+    },
+    {
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 11,
+     "unit_price": "249.00",
+     "amount": "2739.00"
+    },
+    {
+     "description": "Copy paper A4 80 g, box of 5 reams",
+     "quantity": 57,
+     "unit_price": "24.90",
+     "amount": "1419.30"
+    }
+   ],
+   "net_total": "8494.80",
+   "tax_rate": "8.1",
+   "tax_amount": "688.08",
+   "gross_total": "9182.88"
+  }
+ },
+ {
+  "id": "T007",
+  "file": "testset/invoices/T007.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 14,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00048",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10389",
+   "invoice_date": "2026-11-17",
+   "po_number": "P00048",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 5,
+     "unit_price": "32.50",
+     "amount": "162.50"
+    },
+    {
+     "description": "Stretchfolie 500 mm x 300 m, transparent",
+     "quantity": 235,
+     "unit_price": "9.90",
+     "amount": "2326.50"
+    },
+    {
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 61,
+     "unit_price": "18.60",
+     "amount": "1134.60"
+    }
+   ],
+   "net_total": "3623.60",
+   "tax_rate": "8.1",
+   "tax_amount": "293.51",
+   "gross_total": "3917.11"
+  }
+ },
+ {
+  "id": "T008",
+  "file": "testset/invoices/T008.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 0,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00007",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10360",
+   "invoice_date": "2026-11-29",
+   "po_number": "P00007",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 110,
+     "unit_price": "1.85",
+     "amount": "203.50"
+    },
+    {
+     "description": "Stretchfolie 500 mm x 300 m, transparent",
+     "quantity": 170,
+     "unit_price": "9.90",
+     "amount": "1683.00"
+    },
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 104,
+     "unit_price": "3.40",
+     "amount": "353.60"
+    }
+   ],
+   "net_total": "2240.10",
+   "tax_rate": "8.1",
+   "tax_amount": "181.45",
+   "gross_total": "2421.55"
+  }
+ },
+ {
+  "id": "T009",
+  "file": "testset/invoices/T009.pdf",
+  "split": "test",
+  "category": "arithmetic",
+  "variant": 2,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00058",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "arithmetic_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10353",
+   "invoice_date": "2026-12-08",
+   "po_number": "P00058",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 208,
+     "unit_price": "18.60",
+     "amount": "3868.80"
+    },
+    {
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 191,
+     "unit_price": "1.85",
+     "amount": "353.35"
+    },
+    {
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 33,
+     "unit_price": "1.25",
+     "amount": "41.25"
+    }
+   ],
+   "net_total": "4263.40",
+   "tax_rate": "8.1",
+   "tax_amount": "328.28",
+   "gross_total": "4591.68"
+  }
+ },
+ {
+  "id": "T010",
+  "file": "testset/invoices/T010.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 22,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00047",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88230",
+   "invoice_date": "2026-11-04",
+   "po_number": "P00047",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 32,
+     "unit_price": "34.50",
+     "amount": "1104.00"
+    },
+    {
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 16,
+     "unit_price": "28.40",
+     "amount": "454.40"
+    },
+    {
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 139,
+     "unit_price": "16.90",
+     "amount": "2349.10"
+    },
+    {
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 224,
+     "unit_price": "12.80",
+     "amount": "2867.20"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 162,
+     "unit_price": "2.15",
+     "amount": "348.30"
+    }
+   ],
+   "net_total": "7123.00",
+   "tax_rate": "8.1",
+   "tax_amount": "576.96",
+   "gross_total": "7699.96"
+  }
+ },
+ {
+  "id": "T011",
+  "file": "testset/invoices/T011.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 6,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00045",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1198",
+   "invoice_date": "2026-11-03",
+   "po_number": "P00045",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 23,
+     "unit_price": "31.20",
+     "amount": "717.60"
+    },
+    {
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 1,
+     "unit_price": "58.50",
+     "amount": "58.50"
+    },
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 61,
+     "unit_price": "18.40",
+     "amount": "1122.40"
+    }
+   ],
+   "net_total": "1898.50",
+   "tax_rate": "8.1",
+   "tax_amount": "153.78",
+   "gross_total": "2052.28"
+  }
+ },
+ {
+  "id": "T012",
+  "file": "testset/invoices/T012.pdf",
+  "split": "test",
+  "category": "supplier",
+  "variant": 1,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00028",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "supplier_not_found"
+  ],
+  "fields": {
+   "supplier_name": "Ostwind Handels GmbH",
+   "invoice_number": "OW-2297",
+   "invoice_date": "2026-10-30",
+   "po_number": "P00028",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 218,
+     "unit_price": "18.40",
+     "amount": "4011.20"
+    },
+    {
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 26,
+     "unit_price": "72.00",
+     "amount": "1872.00"
+    },
+    {
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 52,
+     "unit_price": "58.50",
+     "amount": "3042.00"
+    }
+   ],
+   "net_total": "8925.20",
+   "tax_rate": "8.1",
+   "tax_amount": "722.94",
+   "gross_total": "9648.14"
+  }
+ },
+ {
+  "id": "T013",
+  "file": "testset/invoices/T013.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 11,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00033",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10380",
+   "invoice_date": "2026-12-12",
+   "po_number": "P00033",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 199,
+     "unit_price": "1.85",
+     "amount": "368.15"
+    },
+    {
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 156,
+     "unit_price": "18.60",
+     "amount": "2901.60"
+    },
+    {
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 215,
+     "unit_price": "1.25",
+     "amount": "268.75"
+    }
+   ],
+   "net_total": "3538.50",
+   "tax_rate": "8.1",
+   "tax_amount": "286.62",
+   "gross_total": "3825.12"
+  }
+ },
+ {
+  "id": "T014",
+  "file": "testset/invoices/T014.pdf",
+  "split": "test",
+  "category": "po_not_found",
+  "variant": 1,
+  "scan": false,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": null,
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "po_not_found"
+  ],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110879",
+   "invoice_date": "2026-11-18",
+   "po_number": "P09926",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 50,
+     "unit_price": "38.90",
+     "amount": "1945.00"
+    }
+   ],
+   "net_total": "1945.00",
+   "tax_rate": "8.1",
+   "tax_amount": "157.55",
+   "gross_total": "2102.55"
+  }
+ },
+ {
+  "id": "T015",
+  "file": "testset/invoices/T015.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 3,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00023",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88269",
+   "invoice_date": "2026-11-04",
+   "po_number": "P00023",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Deep groove ball bearing 6204-2RS",
+     "quantity": 217,
+     "unit_price": "4.35",
+     "amount": "943.95"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 188,
+     "unit_price": "2.15",
+     "amount": "404.20"
+    },
+    {
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 28,
+     "unit_price": "16.90",
+     "amount": "473.20"
+    }
+   ],
+   "net_total": "1821.35",
+   "tax_rate": "8.1",
+   "tax_amount": "147.53",
+   "gross_total": "1968.88"
+  }
+ },
+ {
+  "id": "T016",
+  "file": "testset/invoices/T016.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 15,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00027",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0428",
+   "invoice_date": "2026-11-18",
+   "po_number": "P00027",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 3,
+     "unit_price": "118.00",
+     "amount": "354.00"
+    },
+    {
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 27,
+     "unit_price": "19.80",
+     "amount": "534.60"
+    },
+    {
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 9,
+     "unit_price": "249.00",
+     "amount": "2241.00"
+    }
+   ],
+   "net_total": "3129.60",
+   "tax_rate": "8.1",
+   "tax_amount": "253.50",
+   "gross_total": "3383.10"
+  }
+ },
+ {
+  "id": "T017",
+  "file": "testset/invoices/T017.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 21,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00026",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0446",
+   "invoice_date": "2026-11-02",
+   "po_number": "P00026",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 31,
+     "unit_price": "19.80",
+     "amount": "613.80"
+    },
+    {
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 8,
+     "unit_price": "249.00",
+     "amount": "1992.00"
+    },
+    {
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 36,
+     "unit_price": "89.00",
+     "amount": "3204.00"
+    }
+   ],
+   "net_total": "5809.80",
+   "tax_rate": "8.1",
+   "tax_amount": "470.59",
+   "gross_total": "6280.39"
+  }
+ },
+ {
+  "id": "T018",
+  "file": "testset/invoices/T018.pdf",
+  "split": "test",
+  "category": "scan",
+  "variant": 0,
+  "scan": true,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00006",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10370",
+   "invoice_date": "2026-10-30",
+   "po_number": "P00006",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 44,
+     "unit_price": "32.50",
+     "amount": "1430.00"
+    },
+    {
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 225,
+     "unit_price": "1.25",
+     "amount": "281.25"
+    },
+    {
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 53,
+     "unit_price": "0.78",
+     "amount": "41.34"
+    }
+   ],
+   "net_total": "1752.59",
+   "tax_rate": "8.1",
+   "tax_amount": "141.96",
+   "gross_total": "1894.55"
+  }
+ },
+ {
+  "id": "T019",
+  "file": "testset/invoices/T019.pdf",
+  "split": "test",
+  "category": "po_not_found",
+  "variant": 0,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": null,
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "po_not_found"
+  ],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0441",
+   "invoice_date": "2026-10-25",
+   "po_number": "P09644",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 2,
+     "unit_price": "249.00",
+     "amount": "498.00"
+    },
+    {
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 66,
+     "unit_price": "14.50",
+     "amount": "957.00"
+    },
+    {
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 3,
+     "unit_price": "118.00",
+     "amount": "354.00"
+    }
+   ],
+   "net_total": "1809.00",
+   "tax_rate": "8.1",
+   "tax_amount": "146.53",
+   "gross_total": "1955.53"
+  }
+ },
+ {
+  "id": "T020",
+  "file": "testset/invoices/T020.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 27,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00060",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1216",
+   "invoice_date": "2026-10-23",
+   "po_number": "P00060",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 75,
+     "unit_price": "18.40",
+     "amount": "1380.00"
+    },
+    {
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 153,
+     "unit_price": "9.85",
+     "amount": "1507.05"
+    },
+    {
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 56,
+     "unit_price": "72.00",
+     "amount": "4032.00"
+    }
+   ],
+   "net_total": "6919.05",
+   "tax_rate": "8.1",
+   "tax_amount": "560.44",
+   "gross_total": "7479.49"
+  }
+ },
+ {
+  "id": "T021",
+  "file": "testset/invoices/T021.pdf",
+  "split": "test",
+  "category": "over_bill",
+  "variant": 0,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00012",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "quantity_over_po"
+  ],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88252",
+   "invoice_date": "2026-11-28",
+   "po_number": "P00012",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 33,
+     "unit_price": "34.50",
+     "amount": "1138.50"
+    },
+    {
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 15,
+     "unit_price": "7.60",
+     "amount": "114.00"
+    },
+    {
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 219,
+     "unit_price": "12.80",
+     "amount": "2803.20"
+    }
+   ],
+   "net_total": "4055.70",
+   "tax_rate": "8.1",
+   "tax_amount": "328.51",
+   "gross_total": "4384.21"
+  }
+ },
+ {
+  "id": "T022",
+  "file": "testset/invoices/T022.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 1,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00042",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10376",
+   "invoice_date": "2026-12-04",
+   "po_number": "P00042",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 169,
+     "unit_price": "18.60",
+     "amount": "3143.40"
+    },
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 62,
+     "unit_price": "3.40",
+     "amount": "210.80"
+    },
+    {
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 15,
+     "unit_price": "32.50",
+     "amount": "487.50"
+    }
+   ],
+   "net_total": "3841.70",
+   "tax_rate": "8.1",
+   "tax_amount": "311.18",
+   "gross_total": "4152.88"
+  }
+ },
+ {
+  "id": "T023",
+  "file": "testset/invoices/T023.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 13,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00057",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00919",
+   "invoice_date": "2026-11-13",
+   "po_number": "P00057",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 42,
+     "unit_price": "39.50",
+     "amount": "1659.00"
+    }
+   ],
+   "net_total": "1659.00",
+   "tax_rate": "8.1",
+   "tax_amount": "134.38",
+   "gross_total": "1793.38"
+  }
+ },
+ {
+  "id": "T024",
+  "file": "testset/invoices/T024.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 25,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00009",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88275",
+   "invoice_date": "2026-12-05",
+   "po_number": "P00009",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 33,
+     "unit_price": "34.50",
+     "amount": "1138.50"
+    },
+    {
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 137,
+     "unit_price": "5.90",
+     "amount": "808.30"
+    }
+   ],
+   "net_total": "1946.80",
+   "tax_rate": "8.1",
+   "tax_amount": "157.69",
+   "gross_total": "2104.49"
+  }
+ },
+ {
+  "id": "T025",
+  "file": "testset/invoices/T025.pdf",
+  "split": "test",
+  "category": "no_po",
+  "variant": 2,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00034",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "no_po_reference"
+  ],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1212",
+   "invoice_date": "2026-12-07",
+   "po_number": null,
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 23,
+     "unit_price": "72.00",
+     "amount": "1656.00"
+    },
+    {
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 162,
+     "unit_price": "9.85",
+     "amount": "1595.70"
+    },
+    {
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 9,
+     "unit_price": "31.20",
+     "amount": "280.80"
+    },
+    {
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 16,
+     "unit_price": "58.50",
+     "amount": "936.00"
+    },
+    {
+     "description": "Precision machine vice 125 mm jaw width, hardened and ground",
+     "quantity": 3,
+     "unit_price": "289.00",
+     "amount": "867.00"
+    }
+   ],
+   "net_total": "5335.50",
+   "tax_rate": "8.1",
+   "tax_amount": "432.18",
+   "gross_total": "5767.68"
+  }
+ },
+ {
+  "id": "T026",
+  "file": "testset/invoices/T026.pdf",
+  "split": "test",
+  "category": "arithmetic",
+  "variant": 3,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00061",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "arithmetic_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88261",
+   "invoice_date": "2026-10-11",
+   "po_number": "P00061",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Deep groove ball bearing 6204-2RS",
+     "quantity": 54,
+     "unit_price": "4.35",
+     "amount": "234.90"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 140,
+     "unit_price": "2.15",
+     "amount": "301.00"
+    },
+    {
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 198,
+     "unit_price": "5.90",
+     "amount": "1168.20"
+    }
+   ],
+   "net_total": "1804.10",
+   "tax_rate": "8.1",
+   "tax_amount": "146.13",
+   "gross_total": "1950.23"
+  }
+ },
+ {
+  "id": "T027",
+  "file": "testset/invoices/T027.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 10,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00040",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88255",
+   "invoice_date": "2026-12-04",
+   "po_number": "P00040",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 82,
+     "unit_price": "12.80",
+     "amount": "1049.60"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 154,
+     "unit_price": "2.15",
+     "amount": "331.10"
+    }
+   ],
+   "net_total": "1380.70",
+   "tax_rate": "8.1",
+   "tax_amount": "111.84",
+   "gross_total": "1492.54"
+  }
+ },
+ {
+  "id": "T028",
+  "file": "testset/invoices/T028.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 18,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00010",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00899",
+   "invoice_date": "2026-11-05",
+   "po_number": "P00010",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 52,
+     "unit_price": "39.50",
+     "amount": "2054.00"
+    },
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 48,
+     "unit_price": "22.00",
+     "amount": "1056.00"
+    }
+   ],
+   "net_total": "3110.00",
+   "tax_rate": "8.1",
+   "tax_amount": "251.91",
+   "gross_total": "3361.91"
+  }
+ },
+ {
+  "id": "T029",
+  "file": "testset/invoices/T029.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 2,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00032",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10369",
+   "invoice_date": "2026-12-17",
+   "po_number": "P00032",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 150,
+     "unit_price": "3.40",
+     "amount": "510.00"
+    }
+   ],
+   "net_total": "510.00",
+   "tax_rate": "8.1",
+   "tax_amount": "41.31",
+   "gross_total": "551.31"
+  }
+ },
+ {
+  "id": "T030",
+  "file": "testset/invoices/T030.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 7,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00041",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0450",
+   "invoice_date": "2026-11-14",
+   "po_number": "P00041",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 2,
+     "unit_price": "89.00",
+     "amount": "178.00"
+    },
+    {
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 15,
+     "unit_price": "3.20",
+     "amount": "48.00"
+    }
+   ],
+   "net_total": "226.00",
+   "tax_rate": "8.1",
+   "tax_amount": "18.31",
+   "gross_total": "244.31"
+  }
+ },
+ {
+  "id": "T031",
+  "file": "testset/invoices/T031.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 28,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00038",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1207",
+   "invoice_date": "2026-10-26",
+   "po_number": "P00038",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 2,
+     "unit_price": "9.85",
+     "amount": "19.70"
+    },
+    {
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 3,
+     "unit_price": "72.00",
+     "amount": "216.00"
+    }
+   ],
+   "net_total": "235.70",
+   "tax_rate": "8.1",
+   "tax_amount": "19.09",
+   "gross_total": "254.79"
+  }
+ },
+ {
+  "id": "T032",
+  "file": "testset/invoices/T032.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 24,
+  "scan": false,
+  "layout": "rechnung",
+  "language": "de",
+  "erp_po_number": "P00030",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Brunnhalde Verpackung AG",
+   "invoice_number": "RE-26-10371",
+   "invoice_date": "2026-10-26",
+   "po_number": "P00030",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 55,
+     "unit_price": "3.40",
+     "amount": "187.00"
+    }
+   ],
+   "net_total": "187.00",
+   "tax_rate": "8.1",
+   "tax_amount": "15.15",
+   "gross_total": "202.15"
+  }
+ },
+ {
+  "id": "T033",
+  "file": "testset/invoices/T033.pdf",
+  "split": "test",
+  "category": "arithmetic",
+  "variant": 0,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00011",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "arithmetic_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00894",
+   "invoice_date": "2026-11-10",
+   "po_number": "P00011",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 211,
+     "unit_price": "11.60",
+     "amount": "2447.60"
+    },
+    {
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 32,
+     "unit_price": "64.00",
+     "amount": "2048.00"
+    },
+    {
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 97,
+     "unit_price": "4.70",
+     "amount": "455.90"
+    },
+    {
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 218,
+     "unit_price": "8.90",
+     "amount": "1940.20"
+    },
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 31,
+     "unit_price": "39.50",
+     "amount": "1224.50"
+    }
+   ],
+   "net_total": "8116.20",
+   "tax_rate": "8.1",
+   "tax_amount": "657.41",
+   "gross_total": "8783.61"
+  }
+ },
+ {
+  "id": "T034",
+  "file": "testset/invoices/T034.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 4,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00001",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00913",
+   "invoice_date": "2026-11-08",
+   "po_number": "P00001",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 49,
+     "unit_price": "22.00",
+     "amount": "1078.00"
+    },
+    {
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 231,
+     "unit_price": "13.40",
+     "amount": "3095.40"
+    },
+    {
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 143,
+     "unit_price": "4.70",
+     "amount": "672.10"
+    },
+    {
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 55,
+     "unit_price": "64.00",
+     "amount": "3520.00"
+    }
+   ],
+   "net_total": "8365.50",
+   "tax_rate": "8.1",
+   "tax_amount": "677.61",
+   "gross_total": "9043.11"
+  }
+ },
+ {
+  "id": "T035",
+  "file": "testset/invoices/T035.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 8,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00054",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1209",
+   "invoice_date": "2026-11-27",
+   "po_number": "P00054",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 31,
+     "unit_price": "58.50",
+     "amount": "1813.50"
+    },
+    {
+     "description": "Cutting fluid concentrate, water miscible, 20 l canister",
+     "quantity": 48,
+     "unit_price": "96.00",
+     "amount": "4608.00"
+    },
+    {
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 51,
+     "unit_price": "31.20",
+     "amount": "1591.20"
+    },
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 215,
+     "unit_price": "18.40",
+     "amount": "3956.00"
+    }
+   ],
+   "net_total": "11968.70",
+   "tax_rate": "8.1",
+   "tax_amount": "969.46",
+   "gross_total": "12938.16"
+  }
+ },
+ {
+  "id": "T036",
+  "file": "testset/invoices/T036.pdf",
+  "split": "test",
+  "category": "duplicate",
+  "variant": 2,
+  "scan": true,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00010",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "duplicate_invoice"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00899",
+   "invoice_date": "2026-11-05",
+   "po_number": "P00010",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 52,
+     "unit_price": "39.50",
+     "amount": "2054.00"
+    },
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 48,
+     "unit_price": "22.00",
+     "amount": "1056.00"
+    }
+   ],
+   "net_total": "3110.00",
+   "tax_rate": "8.1",
+   "tax_amount": "251.91",
+   "gross_total": "3361.91"
+  }
+ },
+ {
+  "id": "T037",
+  "file": "testset/invoices/T037.pdf",
+  "split": "test",
+  "category": "scan",
+  "variant": 2,
+  "scan": true,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00003",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00927",
+   "invoice_date": "2026-11-02",
+   "po_number": "P00003",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 39,
+     "unit_price": "22.00",
+     "amount": "858.00"
+    },
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 41,
+     "unit_price": "39.50",
+     "amount": "1619.50"
+    },
+    {
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 26,
+     "unit_price": "64.00",
+     "amount": "1664.00"
+    },
+    {
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 47,
+     "unit_price": "4.70",
+     "amount": "220.90"
+    }
+   ],
+   "net_total": "4362.40",
+   "tax_rate": "8.1",
+   "tax_amount": "353.35",
+   "gross_total": "4715.75"
+  }
+ },
+ {
+  "id": "T038",
+  "file": "testset/invoices/T038.pdf",
+  "split": "test",
+  "category": "duplicate",
+  "variant": 1,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00060",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "duplicate_invoice"
+  ],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1216",
+   "invoice_date": "2026-11-06",
+   "po_number": "P00060",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 75,
+     "unit_price": "18.40",
+     "amount": "1380.00"
+    },
+    {
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 153,
+     "unit_price": "9.85",
+     "amount": "1507.05"
+    },
+    {
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 56,
+     "unit_price": "72.00",
+     "amount": "4032.00"
+    }
+   ],
+   "net_total": "6919.05",
+   "tax_rate": "8.1",
+   "tax_amount": "560.44",
+   "gross_total": "7479.49"
+  }
+ },
+ {
+  "id": "T039",
+  "file": "testset/invoices/T039.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 29,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00020",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88270",
+   "invoice_date": "2026-10-18",
+   "po_number": "P00020",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 192,
+     "unit_price": "5.90",
+     "amount": "1132.80"
+    },
+    {
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 58,
+     "unit_price": "28.40",
+     "amount": "1647.20"
+    },
+    {
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 142,
+     "unit_price": "12.80",
+     "amount": "1817.60"
+    },
+    {
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 133,
+     "unit_price": "7.60",
+     "amount": "1010.80"
+    },
+    {
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 103,
+     "unit_price": "2.15",
+     "amount": "221.45"
+    }
+   ],
+   "net_total": "5829.85",
+   "tax_rate": "8.1",
+   "tax_amount": "472.22",
+   "gross_total": "6302.07"
+  }
+ },
+ {
+  "id": "T040",
+  "file": "testset/invoices/T040.pdf",
+  "split": "test",
+  "category": "no_po",
+  "variant": 0,
+  "scan": false,
+  "layout": "qtyfirst",
+  "language": "en",
+  "erp_po_number": "P00049",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "no_po_reference"
+  ],
+  "fields": {
+   "supplier_name": "Quillon Tooling Ltd",
+   "invoice_number": "QT26-1201",
+   "invoice_date": "2026-12-04",
+   "po_number": null,
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 93,
+     "unit_price": "18.40",
+     "amount": "1711.20"
+    }
+   ],
+   "net_total": "1711.20",
+   "tax_rate": "8.1",
+   "tax_amount": "138.61",
+   "gross_total": "1849.81"
+  }
+ },
+ {
+  "id": "T041",
+  "file": "testset/invoices/T041.pdf",
+  "split": "test",
+  "category": "duplicate",
+  "variant": 0,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00057",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "duplicate_invoice"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00919",
+   "invoice_date": "2026-11-13",
+   "po_number": "P00057",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 42,
+     "unit_price": "39.50",
+     "amount": "1659.00"
+    }
+   ],
+   "net_total": "1659.00",
+   "tax_rate": "8.1",
+   "tax_amount": "134.38",
+   "gross_total": "1793.38"
+  }
+ },
+ {
+  "id": "T042",
+  "file": "testset/invoices/T042.pdf",
+  "split": "test",
+  "category": "supplier",
+  "variant": 0,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00039",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "supplier_mismatch"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00920",
+   "invoice_date": "2026-10-17",
+   "po_number": "P00039",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 108,
+     "unit_price": "13.40",
+     "amount": "1447.20"
+    },
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 49,
+     "unit_price": "39.50",
+     "amount": "1935.50"
+    }
+   ],
+   "net_total": "3382.70",
+   "tax_rate": "8.1",
+   "tax_amount": "274.00",
+   "gross_total": "3656.70"
+  }
+ },
+ {
+  "id": "T043",
+  "file": "testset/invoices/T043.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 16,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00053",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00930",
+   "invoice_date": "2026-10-19",
+   "po_number": "P00053",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 51,
+     "unit_price": "11.60",
+     "amount": "591.60"
+    },
+    {
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 93,
+     "unit_price": "8.90",
+     "amount": "827.70"
+    },
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 43,
+     "unit_price": "22.00",
+     "amount": "946.00"
+    }
+   ],
+   "net_total": "2365.30",
+   "tax_rate": "8.1",
+   "tax_amount": "191.59",
+   "gross_total": "2556.89"
+  }
+ },
+ {
+  "id": "T044",
+  "file": "testset/invoices/T044.pdf",
+  "split": "test",
+  "category": "over_bill",
+  "variant": 1,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00024",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "price_over_po"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00887",
+   "invoice_date": "2026-11-28",
+   "po_number": "P00024",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 217,
+     "unit_price": "12.30",
+     "amount": "2669.10"
+    },
+    {
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 139,
+     "unit_price": "13.40",
+     "amount": "1862.60"
+    }
+   ],
+   "net_total": "4531.70",
+   "tax_rate": "8.1",
+   "tax_amount": "367.07",
+   "gross_total": "4898.77"
+  }
+ },
+ {
+  "id": "T045",
+  "file": "testset/invoices/T045.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 23,
+  "scan": false,
+  "layout": "metabox",
+  "language": "de",
+  "erp_po_number": "P00055",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Tannwald Elektrotechnik GmbH",
+   "invoice_number": "2026110888",
+   "invoice_date": "2026-11-08",
+   "po_number": "P00055",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+     "quantity": 22,
+     "unit_price": "84.00",
+     "amount": "1848.00"
+    },
+    {
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 58,
+     "unit_price": "21.30",
+     "amount": "1235.40"
+    },
+    {
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 39,
+     "unit_price": "38.90",
+     "amount": "1517.10"
+    },
+    {
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 11,
+     "unit_price": "112.50",
+     "amount": "1237.50"
+    }
+   ],
+   "net_total": "5838.00",
+   "tax_rate": "8.1",
+   "tax_amount": "472.88",
+   "gross_total": "6310.88"
+  }
+ },
+ {
+  "id": "T046",
+  "file": "testset/invoices/T046.pdf",
+  "split": "test",
+  "category": "scan",
+  "variant": 1,
+  "scan": true,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00036",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88246",
+   "invoice_date": "2026-10-28",
+   "po_number": "P00036",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 126,
+     "unit_price": "7.60",
+     "amount": "957.60"
+    },
+    {
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 48,
+     "unit_price": "28.40",
+     "amount": "1363.20"
+    }
+   ],
+   "net_total": "2320.80",
+   "tax_rate": "8.1",
+   "tax_amount": "187.98",
+   "gross_total": "2508.78"
+  }
+ },
+ {
+  "id": "T047",
+  "file": "testset/invoices/T047.pdf",
+  "split": "test",
+  "category": "no_po",
+  "variant": 1,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00015",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "no_po_reference"
+  ],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00934",
+   "invoice_date": "2026-11-30",
+   "po_number": null,
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 183,
+     "unit_price": "13.40",
+     "amount": "2452.20"
+    },
+    {
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 18,
+     "unit_price": "22.00",
+     "amount": "396.00"
+    }
+   ],
+   "net_total": "2848.20",
+   "tax_rate": "8.1",
+   "tax_amount": "230.70",
+   "gross_total": "3078.90"
+  }
+ },
+ {
+  "id": "T048",
+  "file": "testset/invoices/T048.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 26,
+  "scan": false,
+  "layout": "metabox",
+  "language": "en",
+  "erp_po_number": "P00062",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Kestrel Industrial Components Ltd",
+   "invoice_number": "KIC/88237",
+   "invoice_date": "2026-11-26",
+   "po_number": "P00062",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 163,
+     "unit_price": "16.90",
+     "amount": "2754.70"
+    }
+   ],
+   "net_total": "2754.70",
+   "tax_rate": "8.1",
+   "tax_amount": "223.13",
+   "gross_total": "2977.83"
+  }
+ },
+ {
+  "id": "T049",
+  "file": "testset/invoices/T049.pdf",
+  "split": "test",
+  "category": "over_bill",
+  "variant": 2,
+  "scan": false,
+  "layout": "classic",
+  "language": "en",
+  "erp_po_number": "P00031",
+  "expected_decision": "hold",
+  "expected_reasons": [
+   "line_not_on_po"
+  ],
+  "fields": {
+   "supplier_name": "Lumeo Office Supplies Ltd",
+   "invoice_number": "INV-2026-0434",
+   "invoice_date": "2026-11-29",
+   "po_number": "P00031",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 2,
+     "unit_price": "3.20",
+     "amount": "6.40"
+    },
+    {
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 54,
+     "unit_price": "89.00",
+     "amount": "4806.00"
+    },
+    {
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 12,
+     "unit_price": "118.00",
+     "amount": "1416.00"
+    },
+    {
+     "description": "Copy paper A4 80 g, box of 5 reams",
+     "quantity": 11,
+     "unit_price": "24.90",
+     "amount": "273.90"
+    }
+   ],
+   "net_total": "6502.30",
+   "tax_rate": "8.1",
+   "tax_amount": "526.69",
+   "gross_total": "7028.99"
+  }
+ },
+ {
+  "id": "T050",
+  "file": "testset/invoices/T050.pdf",
+  "split": "test",
+  "category": "clean",
+  "variant": 12,
+  "scan": false,
+  "layout": "minimal",
+  "language": "en",
+  "erp_po_number": "P00064",
+  "expected_decision": "post",
+  "expected_reasons": [],
+  "fields": {
+   "supplier_name": "Marlowe Lab Supplies Ltd",
+   "invoice_number": "F-00905",
+   "invoice_date": "2026-11-23",
+   "po_number": "P00064",
+   "currency": "CHF",
+   "lines": [
+    {
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 13,
+     "unit_price": "39.50",
+     "amount": "513.50"
+    },
+    {
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 181,
+     "unit_price": "8.90",
+     "amount": "1610.90"
+    }
+   ],
+   "net_total": "2124.40",
+   "tax_rate": "8.1",
+   "tax_amount": "172.08",
+   "gross_total": "2296.48"
+  }
+ }
+]
