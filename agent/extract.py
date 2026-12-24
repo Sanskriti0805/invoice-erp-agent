@@ -55,8 +55,10 @@ Fields:
 - invoice_number: the invoice's own number (German: Rechnungsnummer). Not a customer number,
   delivery note, VAT number, order number or bank reference.
 - invoice_date: the date the invoice was issued, written exactly as printed. Not the due date.
-- po_number: the buyer's purchase order number that the invoice refers to (German: Bestellung,
-  Bestellnummer). It may appear inside a sentence. If the invoice does not show one, use null.
+- po_number: the buyer's purchase order number that the invoice refers to. It can be a labelled
+  field (PO number, Order ref., Customer PO, Ihre Bestellung, Bestellnummer) or sit inside a
+  sentence such as "Your order ... dated ..." or "Ihre Bestellung ... vom ...". Read the whole
+  page for it before deciding. Only if the invoice shows no order number at all, use null.
 - currency: the three-letter currency code.
 - lines: one entry per invoice line, in order. description is the item text only, without the
   position number or article number; if it wraps over two lines, join them with a space.
