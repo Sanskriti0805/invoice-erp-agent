@@ -76,7 +76,7 @@ class Odoo:
     def suppliers(self) -> list[Supplier]:
         if self._suppliers is None:
             rows = self.call("res.partner", "search_read",
-                             domain=[["supplier_rank", ">", 0], ["is_company", "=", True]], fields=["name"])
+                             domain=[["supplier_rank", ">", 0]], fields=["name"])
             self._suppliers = [Supplier(r["id"], r["name"]) for r in rows]
         return self._suppliers
 
@@ -94,7 +94,11 @@ class Odoo:
             id=po["id"], number=po["name"], supplier_id=po["partner_id"][0],
             supplier_name=po["partner_id"][1], order_date=date.fromisoformat(po["date_order"][:10]),
             currency=po["currency_id"][1], state=po["state"], bill_ids=po["invoice_ids"],
-            lines=[PoLine(id=ln["id"], description=ln["name"], quantity=D(str(ln["product_qty"])),
+            # In Odoo 20 a line's own text is empty unless the product has a purchase note,
+            # so the product's display name ("[SKU] Name") is the description.
+            lines=[PoLine(id=ln["id"],
+                          description=ln["name"] or (ln["product_id"][1] if ln["product_id"] else ""),
+                          quantity=D(str(ln["product_qty"])),
                           unit_price=D(str(ln["price_unit"])), qty_invoiced=D(str(ln["qty_invoiced"])),
                           product_id=ln["product_id"][0] if ln["product_id"] else None,
                           tax_ids=ln["tax_ids"])
@@ -141,8 +145,8 @@ class Odoo:
     def attach_pdf(self, bill_id: int, pdf_path: str | Path) -> int:
         p = Path(pdf_path)
         return self.call("ir.attachment", "create", vals_list=[{
-            "name": p.name, "datas": base64.b64encode(p.read_bytes()).decode(),
-            "res_model": "account.move", "res_id": bill_id, "mimetype": "application/pdf"}])[0]
+            "name": p.name, "raw": base64.b64encode(p.read_bytes()).decode(),   # Odoo 20 rejects "datas" here
+            "res_model": "account.move", "res_id": bill_id}])[0]
 
     def note(self, bill_id: int, html: str) -> None:
         self.call("account.move", "message_post", ids=[bill_id], body=html, body_is_html=True,

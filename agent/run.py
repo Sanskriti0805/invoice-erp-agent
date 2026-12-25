@@ -100,11 +100,12 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
         if same_number:
             # Never create a second bill for an invoice number the ERP already has.
             original = same_number[0]
-            res.bill_id, res.bill_name, res.bill_state = original["id"], original["name"], original["state"]
+            res.bill_id, res.bill_name, res.bill_state = original["id"], original["name"] or None, original["state"]
             erp.attach_pdf(original["id"], pdf)
             erp.note(original["id"], "<p>The invoice agent received this invoice number again "
                                      f"({html.escape(Path(pdf).name)}). No second bill was created.</p>"
                                      + reasons_html(reasons, inv, ex.mode))
+            erp.todo(original["id"], "Duplicate invoice received: check nothing is paid twice", reviewer_id)
         else:
             empty = Invoice(None, None, None, None, None, [], None, None, None, None)
             bill_id = erp.create_draft_bill(inv or empty, supplier, po, matched)
@@ -122,7 +123,7 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
                 erp.post_bill(bill_id)          # last step, on purpose
                 res.decision = "post"
             bill = erp.bill(bill_id)
-            res.bill_name, res.bill_state = bill["name"], bill["state"]
+            res.bill_name, res.bill_state = bill["name"] or None, bill["state"]
     except OdooError as e:
         # The ERP refused or was unreachable. Nothing is posted; the invoice stays with a human.
         reasons = reasons + [Reason("erp_error", str(e))]
@@ -131,7 +132,7 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
         if res.bill_id:
             try:
                 st = erp.bill(res.bill_id)
-                res.bill_name, res.bill_state = st["name"], st["state"]
+                res.bill_name, res.bill_state = st["name"] or None, st["state"]
             except OdooError:
                 pass
 

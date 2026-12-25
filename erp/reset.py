@@ -52,7 +52,7 @@ def wait_for_odoo(timeout: int = 180) -> None:
     t0 = time.time()
     while time.time() - t0 < timeout:
         try:
-            if requests.get("http://localhost:8069/web/version", timeout=3).status_code == 200:
+            if requests.get("http://127.0.0.1:8069/web/version", timeout=3).status_code == 200:
                 return
         except requests.RequestException:
             pass
@@ -91,7 +91,7 @@ def main():
 
     compose("up", "-d", "odoo")
     wait_for_odoo()
-    print("Odoo is up at http://localhost:8069  (database: invoice_agent)")
+    print("Odoo is up at http://127.0.0.1:8069  (database: invoice_agent)")
 
 
 if __name__ == "__main__":

@@ -67,10 +67,13 @@ class OllamaModel:
         if schema is not None:
             body["format"] = schema    # constrain the output to this JSON schema
         t0 = time.perf_counter()
-        r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
-        if r.status_code == 400 and "think" in r.text:   # model has no thinking switch
-            body.pop("think")
+        try:
             r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
+            if r.status_code == 400 and "think" in r.text:   # model has no thinking switch
+                body.pop("think")
+                r = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=self.timeout)
+        except requests.RequestException as e:               # model server down or too slow
+            raise ModelError(f"{self.name}: {type(e).__name__}") from e
         seconds = time.perf_counter() - t0
         if r.status_code != 200:
             raise ModelError(f"{self.name}: HTTP {r.status_code}: {r.text[:300]}")

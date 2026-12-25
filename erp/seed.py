@@ -19,7 +19,8 @@ zip_code, _, city = m["buyer"]["city"].partition(" ")
 company.partner_id.write({"name": m["buyer"]["name"], "street": m["buyer"]["street"],
                           "zip": zip_code, "city": city, "country_id": env.ref("base.ch").id})
 company.write({"name": m["buyer"]["name"], "country_id": env.ref("base.ch").id})
-if not company.chart_template:
+print("chart before:", company.chart_template, company.currency_id.name)
+if company.chart_template != "ch":
     env["account.chart.template"].try_loading("ch", company=company, install_demo=False)
 assert company.currency_id == chf, company.currency_id.name
 # The invoices in the test set compute VAT on the document total, so Odoo must too.
