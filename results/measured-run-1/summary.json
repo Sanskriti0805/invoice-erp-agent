@@ -1,0 +1,106 @@
+{
+ "label": "measured-run-1",
+ "split": "test",
+ "started": "2026-12-25T14:21:30",
+ "commit": "3ed0300",
+ "text_model": "bonsai-2:9b",
+ "vision_model": "bonsai-2:9b",
+ "ocr_model": "glm-ocr",
+ "policy": {
+  "amount_tolerance": "0.05",
+  "price_over_tolerance_pct": "0",
+  "allow_under_billing": "False",
+  "expected_tax_rate": "8.1",
+  "line_match_threshold": "0.8",
+  "supplier_match_threshold": "0.92"
+ },
+ "gpu_idle_watts_before_run": 4.4,
+ "invoices": 50,
+ "field_accuracy": {
+  "supplier_name": {
+   "correct": 50,
+   "total": 50
+  },
+  "invoice_number": {
+   "correct": 50,
+   "total": 50
+  },
+  "invoice_date": {
+   "correct": 50,
+   "total": 50
+  },
+  "po_number": {
+   "correct": 50,
+   "total": 50
+  },
+  "currency": {
+   "correct": 50,
+   "total": 50
+  },
+  "net_total": {
+   "correct": 50,
+   "total": 50
+  },
+  "tax_rate": {
+   "correct": 50,
+   "total": 50
+  },
+  "tax_amount": {
+   "correct": 50,
+   "total": 50
+  },
+  "gross_total": {
+   "correct": 50,
+   "total": 50
+  },
+  "line_count": {
+   "correct": 50,
+   "total": 50
+  },
+  "line_descriptions": {
+   "correct": 49,
+   "total": 50
+  },
+  "line_quantities": {
+   "correct": 50,
+   "total": 50
+  },
+  "line_unit_prices": {
+   "correct": 50,
+   "total": 50
+  },
+  "line_amounts": {
+   "correct": 50,
+   "total": 50
+  }
+ },
+ "invoices_read_fully_correct": 49,
+ "decisions": {
+  "posted": 33,
+  "held": 17,
+  "clean_and_posted": 33,
+  "clean_but_held": 0,
+  "broken_and_held": 17,
+  "broken_but_posted": 0,
+  "held_for_the_expected_reason": 17,
+  "posted_with_a_misread_field": 0
+ },
+ "share_sent_to_human": 0.34,
+ "seconds_per_invoice": {
+  "total_mean": 8.53,
+  "model_mean": 7.58,
+  "erp_mean": 0.82,
+  "total_max": 22.577,
+  "text_invoice_mean": 7.6,
+  "scan_mean": 19.27
+ },
+ "tokens_per_invoice": {
+  "prompt_mean": 1167,
+  "output_mean": 353
+ },
+ "gpu_energy": {
+  "watt_hours_total": 4.188,
+  "watt_hours_per_invoice": 0.0838,
+  "note": "GPU board power from nvidia-smi during each invoice; excludes CPU, screen and Odoo"
+ }
+}
