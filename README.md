@@ -1,0 +1,223 @@
+# Invoice-to-ERP agent
+
+Supplier invoice PDFs go in. Vendor bills come out in Odoo, matched to their purchase order.
+Anything the agent is not sure about becomes a draft bill with the reasons written on it, for a
+person to decide.
+
+Everything runs on one laptop: Odoo Community 20 in Docker, and a 2.6 GB open model on an 8 GB
+GPU. No invoice leaves the machine.
+
+**The model reads. Code decides.** The model's only job is to copy what is printed on the page.
+Whether an invoice gets posted is decided by ordinary, testable rules.
+
+## Result on the measured set
+
+50 synthetic invoices the agent had never seen, 17 of them broken on purpose.
+Run of 25 Dec 2026, commit `3ed0300`, from a freshly seeded Odoo.
+
+| | |
+|---|---|
+| Clean invoices posted | 33 of 33 |
+| Broken invoices held | 17 of 17, each for the expected reason |
+| **Broken invoices posted** | **0** |
+| Clean invoices held for nothing | 0 |
+| Fields read correctly | 699 of 700 |
+| Sent to a person | 34% (17 of 50, all of them broken) |
+| Time per invoice | 8.5 s average: 7.6 s for a text PDF, 19.3 s for a scan |
+| GPU energy per invoice | 0.084 Wh (about 0.08 kWh per 1,000 invoices) |
+| Posted in Odoo vs. answer file | 33 bills, CHF 118,511.69 in both |
+
+A second run from a clean Odoo gave the same decision and the same reading on all 50 invoices
+(8.8 s and 0.084 Wh per invoice that time).
+
+**Read this before the numbers impress you.** These invoices are synthetic and easy: one page,
+clean print, five layouts, product names identical to the ones in the ERP. A clean score here
+shows that the pipeline and its rules work. It does not show how the model does on real
+suppliers' invoices. And 0 of 17 is a small sample: it is not "never".
+
+The raw output of every run is in [`results/`](results/).
+
+![Odoo's vendor bills after the run: posted bills and held drafts](docs/odoo-bills-after-run.jpg)
+
+*Odoo after the run: 33 posted bills, 14 drafts waiting for a person, 17 open to-dos (the 14
+drafts plus 3 duplicates noted on the bills they repeat).*
+
+![A bill the agent posted, matched to its purchase order](docs/odoo-posted-bill.jpg)
+
+*One of the posted bills. "PO Matching 100%" and the link to the order are Odoo's, not mine.*
+
+## How it works
+
+```
+PDF ──> read ──────────> look up ───────────> check ─────────> write to Odoo
+        local model      supplier, order,     plain code       posted bill, or
+        copies fields    earlier bills        (no model)       draft + reasons + to-do
+```
+
+1. **Read** ([`agent/extract.py`](agent/extract.py)). The model copies each field exactly as
+   printed. It is told not to calculate, correct or reformat. Turning `1'234.50` or
+   `03.12.2026` into a number or a date is done in code
+   ([`agent/normalise.py`](agent/normalise.py)), so that rule is written once and never varies.
+2. **Distrust the reading.** For a text PDF, every value the model returned must be found in the
+   PDF's own text. For a scan there is no text, so a second, different model (an OCR model)
+   transcribes the page and the values must be found in its transcript. Two readers have to agree.
+3. **Look up** ([`agent/erp.py`](agent/erp.py)): the supplier, the purchase order, and any
+   earlier bill with the same supplier and invoice number, through Odoo's JSON-2 API.
+4. **Check** ([`agent/checks.py`](agent/checks.py)): does the invoice add up, is it a duplicate,
+   does the order exist and belong to this supplier, do quantities and prices match it line by
+   line, is the date plausible.
+5. **Write.** No reasons to hold: a vendor bill linked to the order, posted. Any reason: a draft
+   bill with the PDF attached, a note listing the reasons in plain words, and a to-do for the
+   reviewer. The list of draft bills in Odoo is the approval queue.
+
+The agent logs in as its own Odoo user with purchase and billing rights only, and no password.
+It can only be used through its API key.
+
+## What broke, and what happens when it does
+
+Every item here actually happened while building this, or was forced on purpose to see the
+result. None is hypothetical.
+
+### The model misread something
+
+| What happened | Where | What the agent did | What I changed |
+|---|---|---|---|
+| An order number written inside a sentence ("Your order P00043 dated…") came back as "none" | 2 of 9 practice invoices | Would have held two good invoices for "no order number". Safe, but a person looks for nothing. | Spelled out in the prompt where an order number can sit. 9 of 9 afterwards. |
+| A digit was dropped from a ten-digit invoice number on a scan (`202610872` for `2026110872`) | 1 practice scan, at one resolution | Two readings of the same scan disagreed, so it was held instead of posted with a wrong number. | Replaced "same model twice" with a separate OCR model as the second reader. |
+| The OCR model skipped the whole header block of one supplier's layout | 2 of 10 practice scans | The values could not be confirmed, so two correctly read scans were held. | OCR now runs on two overlapping halves of the page. |
+| The OCR transcript dropped two totals | 1 of 10 practice scans | A correctly read scan was held. | Nothing. I stopped tuning on ten invoices. Scans will cost some unnecessary reviews. |
+| Two line descriptions were merged into one, with the second left empty; all numbers were right | 1 scan in the measured set | Held: it was a duplicate anyway, and with the descriptions wrong neither line matched the order. | Nothing; reported as it came out. This is the one field in 700. |
+| A PDF that is not an invoice at all (a holiday notice) | forced | The model invented a supplier name and numbers. None of them were on the page, so every one was flagged, and it became a draft. | Nothing needed. |
+| A smaller model (1.6 GB) swapped the quantity and price columns | 1 practice invoice | Quantity × price is the same either way round, so the arithmetic check cannot see this. The comparison with the order can. | Chose the larger model. |
+
+The reading checks only know that a value *appears* on the page, not that it is the *right*
+value for that field. If the model returned the delivery-note number as the invoice number,
+they would pass it. The duplicate and order checks would then be the only defence.
+
+### Odoo did not behave the way my code assumed
+
+All of these appeared in the first hour of running against a real Odoo 20. The code had been
+written from the documentation and had never run.
+
+| What happened | What it would have done | Fix |
+|---|---|---|
+| The company came up with a generic chart of accounts in USD, not the Swiss one in CHF | Every total compared in the wrong currency | Load the Swiss chart explicitly; the seed script now refuses to continue unless the currency is CHF |
+| Filtering suppliers on "is a company" returned nothing | Every invoice held as "supplier not found": safe and useless | Filter on the supplier flag only |
+| The text of a purchase order line is empty in Odoo 20 unless the product has a purchase note | No invoice line would match its order line; everything held | Use the product's display name |
+| Attaching the PDF failed with a server error (`datas` is rejected over the API; `raw` works) | **This one ran for real.** The draft bill existed, the attachment failed, the agent stopped, reported `erp_error`, and left the bill as a draft. Nothing was posted. | Send `raw` |
+| Every API call took 2 seconds | 15 s of waiting per invoice | `localhost` tried IPv6 first on Windows. Use `127.0.0.1`: 0.04 s per call |
+
+### The order of the writes matters
+
+Each call to Odoo's API is its own database transaction. "Create the bill, attach the PDF, post
+it" cannot be wrapped in one. So the calls are ordered so that stopping at any point leaves a
+**draft**: create as draft, attach, compare Odoo's computed total with the invoice, and only
+then post. Posting is the last call. The failed attachment above is that design doing its job.
+
+### Something was down
+
+| What happened | What the agent did | What is still missing |
+|---|---|---|
+| Odoo stopped in the middle (forced) | Three attempts with a growing pause, then "hold: ERP unreachable"; the invoice took about 22 s in all. Nothing was posted. | The invoice is then recorded only in the run log. There is no retry queue, so someone has to feed it in again. |
+| The model was not available (forced) | A draft bill with the PDF and a to-do saying it could not be read | — |
+| A duplicate arrives | No second bill. The PDF and a note go on the bill that already exists, with a to-do. | The duplicate check and the create are two calls. Two copies arriving in the same second on two workers could both pass. This runs one invoice at a time. |
+
+### And one that had nothing to do with the code
+
+The laptop's PATH said Docker was installed. It was a leftover from an install removed months
+earlier. Check that the engine answers, not that the path exists.
+
+## The test set
+
+60 invoices from six made-up suppliers and one made-up buyer, in five layouts, built by
+[`testset/generate.py`](testset/generate.py) from one seed. Every company, address, VAT number
+and IBAN is invented. Text PDFs rebuild byte for byte; scans rebuild pixel for pixel.
+
+- **10 practice invoices** for tuning the prompt and the rules.
+- **50 measured invoices**, not read by any model until the measured run.
+
+About a quarter are in German with Swiss formats (`Rechnung`, `MwSt 8.1%`, `31.12.2026`,
+`1'234.50`). One supplier writes dates as `03/12/2026`, which is read day-first because the
+buyer is Swiss.
+
+| In the 50 | Count | Expected |
+|---|---|---|
+| Clean, matches its order | 30 | post |
+| Clean, but a tilted, noisy scan with no text layer | 3 | post |
+| Totals or tax do not add up (four different ways) | 4 | hold |
+| Same supplier and invoice number as an earlier one (one is a scan, one re-dated) | 3 | hold |
+| No order number printed | 3 | hold |
+| Order number that is not in the ERP | 2 | hold |
+| More units, a higher price, or a line that was never ordered | 3 | hold |
+| Wrong supplier for the order, or a supplier the ERP does not know | 2 | hold |
+
+[`testset/truth.json`](testset/truth.json) holds what is printed on each invoice and what the
+agent should do. File names say nothing about the category.
+
+Before any model was involved, the rules were run with a perfect reading in place of the model:
+60 of 60 expected decisions. That only shows the rules and the answer file agree.
+
+## Choosing the model
+
+On the ten practice invoices (plus the nine text ones turned into scans):
+
+| | Text PDFs: fields correct | Scans read correctly | Seconds, text / scan |
+|---|---|---|---|
+| bonsai-2:9b (2.6 GB) with glm-ocr as second reader | 126 of 126 | 10 of 10, one held unnecessarily | 5 / 12 |
+| bonsai-2:4b (1.6 GB) with glm-ocr as second reader | 124 of 126 | 7 of 10 | 3 / 9 |
+
+The larger one was chosen. Both fit an 8 GB card together with the OCR model.
+
+## Run it
+
+Needs Docker, [Ollama](https://ollama.com), Python (built on 3.13, Windows 11) and an NVIDIA GPU with 8 GB
+(it will run on CPU, slowly).
+
+```
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+ollama pull bonsai-2:9b && ollama pull glm-ocr
+python -m erp.reset                 # Odoo + Postgres, seeded; a snapshot makes later resets take seconds
+python -m eval.run_eval --split practice --label my-practice-run
+python -m agent.run testset/practice/P02.pdf      # one invoice
+```
+
+Odoo is then at http://127.0.0.1:8069. The bills, held and posted, are at
+http://127.0.0.1:8069/odoo/bills; the held ones have status "Draft". The port is bound to this
+machine only and the database manager page is switched off, but a fresh Odoo database still has
+the default administrator login (`admin` / `admin`). Change it before exposing the port to
+anything.
+
+`python -m erp.reset` before every measured run: duplicates and "already billed" depend on what
+earlier invoices left behind.
+
+## Limits
+
+- **Synthetic invoices.** One page, clean print, one currency, one VAT rate, every invoice bills
+  a whole order, and the supplier's item text equals the ERP's product name. Real invoices break
+  all of these.
+- **Small numbers.** 50 invoices, 17 broken, 4 scans. Enough to find bugs, not enough to quote a
+  rate.
+- **The hold rules are strict by default:** anything that differs from the order is held,
+  including a lower quantity or price, and totals may differ by 0.05 CHF. A real accounts team
+  would set these.
+- **Energy is the GPU only**, from `nvidia-smi`. Not the CPU, the screen or the Odoo containers.
+- **One invoice at a time, no retry queue.** See "Something was down".
+- **Not looked at:** goods receipts (three-way match), credit notes, payments, email intake,
+  multi-page invoices.
+
+## Layout
+
+```
+docker-compose.yml     Odoo 20 + Postgres
+erp/seed.py            made-up suppliers, products, purchase orders; the agent's own Odoo user
+erp/reset.py           clean, seeded Odoo on demand
+testset/               generator, the 60 PDFs, the answer file
+agent/extract.py       PDF -> model -> fields, and the two reading checks
+agent/normalise.py     numbers and dates, in code
+agent/checks.py        the rules
+agent/erp.py           the only file that talks to Odoo
+agent/run.py           one invoice, start to finish
+eval/                  scoring, the model comparison, the measured run, GPU power sampling
+results/               raw output of every run
+PLAN.md                the plan this was built from
+```

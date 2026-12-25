@@ -18,6 +18,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Serve only the working database, and switch off the database manager page.
+    command: ["odoo", "--db-filter=^invoice_agent$$", "--no-database-list"]
     ports:
       - "127.0.0.1:8069:8069"        # reachable from this machine only
     environment:
