@@ -118,7 +118,7 @@ then post. Posting is the last call. The failed attachment above is that design 
 
 | What happened | What the agent did | What is still missing |
 |---|---|---|
-| Odoo stopped in the middle (forced) | Three attempts with a growing pause, then "hold: ERP unreachable"; the invoice took about 22 s in all. Nothing was posted. | The invoice is then recorded only in the run log. There is no retry queue, so someone has to feed it in again. |
+| Odoo stopped in the middle (forced) | Three attempts with a growing pause, then "hold: ERP unreachable"; the invoice took about 22 s in all. Nothing was posted. | In part 1 the invoice was then recorded only in the run log. Part 2 adds the queue that fixes this. |
 | The model was not available (forced) | A draft bill with the PDF and a to-do saying it could not be read | — |
 | A duplicate arrives | No second bill. The PDF and a note go on the bill that already exists, with a to-do. | The duplicate check and the create are two calls. Two copies arriving in the same second on two workers could both pass. This runs one invoice at a time. |
 
@@ -126,6 +126,98 @@ then post. Posting is the last call. The failed attachment above is that design 
 
 The laptop's PATH said Docker was installed. It was a leftover from an install removed months
 earlier. Check that the engine answers, not that the path exists.
+
+## Part 2: running it the way a customer would
+
+Everything above is a program started by hand. This part makes it something that can be
+installed on someone's own servers with one command, keeps running by itself, and raises an
+alarm when it is broken.
+
+```
+            ┌──────────────── Kubernetes ────────────────┐
+ PDF ─PUT─> │ agent service ──> queue (on disk) ──> worker │──> Odoo ──> Postgres
+            │   /health  /metrics                    │    │
+            │ watchdog ── asks /health every 15 s ───┘    │──> model (GPU on the host, or Bedrock)
+            └─────────────────────────────────────────────┘
+```
+
+- **A service with a queue** ([`service/`](service/)). An invoice is written to disk before
+  anything else happens. If Odoo or the model is down it waits and is retried; it is never lost
+  to a log file.
+- **A health check that tests the real path.** `/health` makes one authenticated call that Odoo
+  can only answer from its database, and asks the model server for the models it needs.
+  "The process is running" is a different question (`/live`).
+- **A Helm chart** ([`deploy/helm/invoice-agent`](deploy/helm/invoice-agent)): the agent, the
+  watchdog, and an optional demo Odoo with its database. Passwords are generated at install.
+  The job that seeds the demo hands the agent its API key through one Secret, and its service
+  account is allowed to update that one Secret and nothing else.
+- **A separate watchdog** that raises the alarm. An alarm that lives inside the thing it
+  watches goes quiet exactly when it is needed.
+- **A runbook** ([`docs/RUNBOOK.md`](docs/RUNBOOK.md)) written from the drills below.
+
+### Same 50 invoices, through the cluster
+
+To show the packaging changed nothing, the measured set was run again through the service in a
+local one-node cluster (kind), with the model on the laptop's GPU.
+
+| | Part 1, by hand | Part 2, in the cluster |
+|---|---|---|
+| Clean posted / broken held | 33 / 17 | 33 / 17 |
+| Broken posted, clean held | 0, 0 | 0, 0 |
+| Fields read correctly | 699 of 700 | 699 of 700 |
+| Decisions and readings that differ between the two | | none |
+| Seconds per invoice | 8.5 | 6.7 |
+
+### Breaking it on purpose
+
+Four drills against the cluster, each from a freshly reset state, using the ten practice
+invoices ([`eval/drills.py`](eval/drills.py), raw output in
+[`results/project-2/`](results/project-2/)).
+
+| Drill | Alarm fired after | Invoices lost | Posted twice | All done after recovery |
+|---|---|---|---|---|
+| Odoo stopped for 104 s while 10 invoices arrived | 31 s | 0 of 10 | 0 | 73 s |
+| Database stopped for 96 s, Odoo's process left running | 40 s | 0 of 3 | 0 | 29 s |
+| Model server stopped for 78 s | 22 s | 0 of 3 | 0 | 40 s |
+| Agent killed without warning mid-invoice, six times | n/a | 0 of 6 | 0 | 0 to 8 s |
+
+In every drill each invoice ended with the decision the answer file expects.
+
+**The database drill is the one that matters most.** With Postgres gone, Odoo's own health page
+still answered `200 {"status": "pass"}` (after 28 seconds). The process was up; nothing behind
+it worked. The agent's health check was red the whole time, because it asks a question Odoo
+cannot answer without its database. That is the failure in [`docs/INCIDENT.md`](docs/INCIDENT.md),
+reproduced and caught.
+
+**The kill drill, honestly.** In three of the six kills the agent had not yet created anything
+in Odoo and simply started over. In two it had already finished the last write before the
+process actually died. In one, a draft bill existed that this agent had created, and the retry
+found it by its marker and posted it instead of creating a second one. One hit on the dangerous
+window is thin, so the same case was also forced directly: a draft was created by hand with a
+marker and left behind; the next attempt posted that bill, and a third attempt changed nothing.
+
+### What broke in part 2, and what happens when it does
+
+| What happened | How it showed up | What I changed |
+|---|---|---|
+| An invoice was marked **failed** during the database drill, although nothing was wrong with it | While its database was disappearing, Odoo answered the API call with `404`. My code read "404" as "the ERP refuses this request" and gave up on the invoice. | A status code cannot tell an outage from a refusal. Now, on any failure, the worker first asks whether the dependency is healthy. Unhealthy means outage: wait. Healthy means the problem is this invoice: one strike. Three strikes set it aside, turn `/health` red and wait for a person. |
+| After Odoo came back, invoices sat for up to two more minutes | The worker was waiting out its retry pause and did not know the outage was over. Recovery took 183 s. | While an invoice waits, the worker checks every five seconds and carries on the moment the dependency is back. Same drill afterwards: 73 s. Model drill: 134 s before, 40 s after. |
+| A duplicate could have overtaken its original | With retries, a later invoice could be processed before an earlier one that was waiting. The second copy would then be posted and the original held as "the duplicate". | The queue is strictly first in, first out: if the oldest invoice is waiting, nothing behind it starts. An outage stops everything anyway, so nothing is lost by it. |
+| Upgrading the agent restarted Odoo and the database | A version label on every pod, including the ERP's, changed with each release. | The ERP's pods carry no version label. Verified: the next agent upgrade left them running. |
+| A crash could have left an invoice stuck for five minutes | An interrupted invoice kept its five-minute lease after the process died. | There is only ever one copy of the service, so at start-up it takes interrupted invoices back at once. Measured: 8 s from kill to posted. |
+| Two alarm timings in the first drill run were wrong | The drill's own reset took the agent down, so the alarm was already ringing when the drill began: one drill "detected" its outage in 4.9 s, another never raised a new alert. | The drill now waits until the watchdog has seen the service healthy before it breaks anything. The first run is kept as `drills-first-attempt.json`. |
+| `kind load docker-image` failed for all three images | `content digest ... not found`, a clash with Docker Desktop's image store. The cluster then tried to download a 1 GB image over a slow line. | Images are piped into the node with `docker save \| ctr images import`. |
+| The agent started before its API key existed | Health red with "the API key has not been issued yet", and the alarm fired during install. It cleared by itself about a minute after the seed job wrote the key. | Left as it is: the key is read from a mounted file, so a new key is picked up without a restart. The alarm during install is honest noise. |
+| The drill script could not reset the cluster | From Python, `bash` on Windows resolved to a different bash than the one in the terminal. | The reset steps are done with `kubectl` calls from Python. |
+
+Two design choices that came out of this:
+
+- **Kubernetes' own probes use `/live`, not `/health`.** If the readiness probe used the deep
+  check, an ERP outage would take the agent out of service, and it would stop accepting the
+  very invoices its queue exists to hold.
+- **"Failed" is loud.** A failed invoice keeps `/health` red until someone looks at it
+  (`POST /invoices/<id>/retry` puts it back). Held invoices are quiet: they are in Odoo, where
+  the reviewer works.
 
 ## The test set
 
@@ -201,7 +293,12 @@ earlier invoices left behind.
   including a lower quantity or price, and totals may differ by 0.05 CHF. A real accounts team
   would set these.
 - **Energy is the GPU only**, from `nvidia-smi`. Not the CPU, the screen or the Odoo containers.
-- **One invoice at a time, no retry queue.** See "Something was down".
+- **One copy of the service, one invoice at a time.** The queue is a single file. Running
+  several copies needs the queue in Postgres with row locking; not built. While the agent's pod
+  restarts, nothing is listening for new invoices for a few seconds.
+- **The drills ran on one laptop node.** Stopping a pod is not the same as a network partition,
+  a full disk or a slow ERP; none of those were tried.
+- **The alarm writes a log line and can call a webhook.** Nobody is paged.
 - **Not looked at:** goods receipts (three-way match), credit notes, payments, email intake,
   multi-page invoices.
 
