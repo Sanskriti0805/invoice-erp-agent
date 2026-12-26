@@ -1,0 +1,7 @@
+# State holds generated secrets and account details. It never goes into git.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+tfplan

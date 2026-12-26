@@ -1,7 +1,7 @@
 # The agent's own image. Build it with deploy/Dockerfile.
 image:
   repository: invoice-agent
-  tag: "0.2.1"
+  tag: "0.2.2"
   pullPolicy: IfNotPresent
 
 # Which model reads the invoices, and where it is served.
@@ -12,7 +12,11 @@ model:
   vision: bonsai-2:9b
   ocr: glm-ocr                                  # second reader for scans; "" switches that check off
   bedrockRegion: ""
-  giveUpAfter: 8                                # attempts on an unreadable file before it becomes a draft
+
+queue:
+  # An invoice that fails this many times WHILE the ERP and the model are healthy is set aside,
+  # so one bad invoice cannot block the rest. Failures during an outage do not count.
+  strikes: 3
 
 # The ERP the agent posts into.
 erp:

@@ -10,3 +10,9 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- define "ia.apiKeySecret" -}}
 {{- if .Values.erp.existingApiKeySecret -}}{{ .Values.erp.existingApiKeySecret }}{{- else -}}{{ include "ia.name" . }}-api-key{{- end -}}
 {{- end -}}
+
+{{- /* For the demo ERP's pods: no version label, so upgrading the agent does not restart the ERP. */ -}}
+{{- define "ia.stableLabels" -}}
+app.kubernetes.io/name: invoice-agent
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}

@@ -23,7 +23,7 @@ from pathlib import Path
 from .checks import ErpFacts, Policy, Reason, match_lines, match_supplier, run_checks
 from .erp import Odoo, OdooError, marker_text
 from .extract import Extraction, extract
-from .models import OllamaModel
+from .models import OllamaModel, make_model
 from .normalise import Invoice, normalise
 
 
@@ -183,10 +183,10 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
 def build(policy: Policy | None = None):
     load_env()
     erp = Odoo()
-    text_model = OllamaModel(os.environ.get("TEXT_MODEL", "bonsai-2:9b"))
-    vision_model = OllamaModel(os.environ.get("VISION_MODEL", "bonsai-2:9b"))
+    text_model = make_model(os.environ.get("TEXT_MODEL", "bonsai-2:9b"))
+    vision_model = make_model(os.environ.get("VISION_MODEL", "bonsai-2:9b"))
     ocr_name = os.environ.get("OCR_MODEL", "glm-ocr")
-    ocr_model = OllamaModel(ocr_name) if ocr_name else None
+    ocr_model = OllamaModel(ocr_name) if ocr_name else None     # the OCR second reader is a local model
     reviewer = erp.reviewer_id(os.environ.get("REVIEWER_LOGIN", "admin"))
     return erp, text_model, vision_model, ocr_model, policy or Policy(), reviewer
 

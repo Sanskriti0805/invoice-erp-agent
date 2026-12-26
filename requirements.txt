@@ -3,3 +3,4 @@ pymupdf
 requests
 fastapi
 uvicorn
+boto3

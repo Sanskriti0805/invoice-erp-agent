@@ -1,0 +1,169 @@
+{
+ "erp_down": {
+  "run_at": "2026-12-27T01:50:39",
+  "outage_seconds": 104,
+  "during_outage": {
+   "health_status": 503,
+   "live_status": 200,
+   "queue": null
+  },
+  "alarm_fired_after_seconds": 4.9,
+  "all_invoices_final_after_recovery_seconds": 183,
+  "alarm_cleared_after_recovery_seconds": 26.2,
+  "invoices_sent": 10,
+  "invoices_final": 10,
+  "invoices_lost": 0,
+  "decisions_as_expected": 10,
+  "bills_in_erp": 9,
+  "invoice_numbers_with_more_than_one_bill": [],
+  "statuses": {
+   "P01": "posted (attempts 5)",
+   "P02": "posted (attempts 1)",
+   "P03": "held (attempts 1)",
+   "P04": "posted (attempts 1)",
+   "P05": "held (attempts 1)",
+   "P06": "posted (attempts 1)",
+   "P07": "posted (attempts 1)",
+   "P08": "held (attempts 1)",
+   "P09": "held (attempts 1)",
+   "P10": "posted (attempts 1)"
+  }
+ },
+ "db_paused": {
+  "run_at": "2026-12-27T01:56:19",
+  "outage_seconds": 67,
+  "during_outage": {
+   "odoo_own_health_page": 0,
+   "agent_live": 200,
+   "agent_health": 503,
+   "agent_health_erp_error": "Odoo 0 unreachable: gave up after 3 attempts: HTTPConnectionPool(host='demo-invoice-agent-odoo', port=8069): Max retries exceeded with url: /json/2/res.users/se"
+  },
+  "alarm_fired_after_seconds": 11.9,
+  "all_invoices_final_after_recovery_seconds": 56,
+  "alarm_cleared_after_recovery_seconds": 19.8,
+  "invoices_sent": 3,
+  "invoices_final": 3,
+  "invoices_lost": 0,
+  "decisions_as_expected": 2,
+  "bills_in_erp": 2,
+  "invoice_numbers_with_more_than_one_bill": [],
+  "statuses": {
+   "P01": "failed (attempts 1)",
+   "P02": "posted (attempts 4)",
+   "P03": "held (attempts 1)"
+  }
+ },
+ "agent_killed": {
+  "run_at": "2026-12-27T01:59:16",
+  "trials": [
+   {
+    "killed_after_seconds": 3.1,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": true,
+    "final_status": "posted",
+    "attempts": 1,
+    "resumed_existing_bill": false,
+    "seconds_from_kill_to_final": 3,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   },
+   {
+    "killed_after_seconds": 2.0,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": false,
+    "final_status": "posted",
+    "attempts": 2,
+    "resumed_existing_bill": true,
+    "seconds_from_kill_to_final": 7,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   },
+   {
+    "killed_after_seconds": 5.2,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": true,
+    "final_status": "posted",
+    "attempts": 1,
+    "resumed_existing_bill": false,
+    "seconds_from_kill_to_final": 3,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   },
+   {
+    "killed_after_seconds": 1.5,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": false,
+    "final_status": "posted",
+    "attempts": 2,
+    "resumed_existing_bill": false,
+    "seconds_from_kill_to_final": 8,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   },
+   {
+    "killed_after_seconds": 4.5,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": true,
+    "final_status": "posted",
+    "attempts": 1,
+    "resumed_existing_bill": false,
+    "seconds_from_kill_to_final": 0,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   },
+   {
+    "killed_after_seconds": 3.4,
+    "status_when_killed": "processing",
+    "draft_bill_already_in_erp_when_killed": true,
+    "final_status": "posted",
+    "attempts": 1,
+    "resumed_existing_bill": false,
+    "seconds_from_kill_to_final": 0,
+    "bills_for_this_invoice": 1,
+    "bill_states": [
+     "posted"
+    ]
+   }
+  ],
+  "posted_exactly_once": 6,
+  "of": 6
+ },
+ "model_down": {
+  "run_at": "2026-12-27T02:01:55",
+  "outage_seconds": 78,
+  "during_outage": {
+   "agent_health": 503,
+   "model_error": "ConnectionError",
+   "statuses": {
+    "P02": "waiting",
+    "P03": "queued",
+    "P04": "queued"
+   },
+   "bills_in_erp_during_outage": 0
+  },
+  "alarm_fired_after_seconds": null,
+  "all_invoices_final_after_recovery_seconds": 134,
+  "alarm_cleared_after_recovery_seconds": 8.1,
+  "invoices_sent": 3,
+  "invoices_final": 3,
+  "invoices_lost": 0,
+  "decisions_as_expected": 3,
+  "bills_in_erp": 3,
+  "invoice_numbers_with_more_than_one_bill": [],
+  "statuses": {
+   "P02": "posted (attempts 5)",
+   "P03": "held (attempts 1)",
+   "P04": "posted (attempts 1)"
+  }
+ }
+}

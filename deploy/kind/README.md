@@ -5,13 +5,13 @@ staying on the laptop's GPU through Ollama.
 
 ```bash
 # 1. the agent's image
-docker build -f deploy/Dockerfile -t invoice-agent:0.2.1 .
+docker build -f deploy/Dockerfile -t invoice-agent:0.2.2 .
 
 # 2. the cluster
 kind create cluster --config deploy/kind/cluster.yaml
 
 # 3. put the images into the cluster's node (no registry needed)
-for img in invoice-agent:0.2.1 postgres:16 odoo:20.0; do
+for img in invoice-agent:0.2.2 postgres:16 odoo:20.0; do
   docker save "$img" | docker exec -i invoice-agent-control-plane \
     ctr --namespace=k8s.io images import --digests --snapshotter=overlayfs -
 done

@@ -37,7 +37,8 @@ create table if not exists invoices (
     bill_id integer,
     bill_name text,
     finished_at real,
-    result text
+    result text,
+    strikes integer not null default 0
 );
 create index if not exists invoices_status on invoices(status, next_attempt_at);
 """
@@ -52,6 +53,8 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("pragma journal_mode=wal")
         self._db.executescript(SCHEMA)
+        if "strikes" not in {r["name"] for r in self._db.execute("pragma table_info(invoices)")}:
+            self._db.execute("alter table invoices add column strikes integer not null default 0")   # older queue file
 
     def pdf_path(self, item_id: str) -> Path:
         return self.dir / "inbox" / f"{item_id}.pdf"
@@ -116,6 +119,29 @@ class Store:
         with self._lock:
             self._db.execute("update invoices set status='waiting', next_attempt_at=?, last_error=? where id=?",
                              (time.time() + delay, error[:500], item_id))
+
+    def strike(self, item_id: str) -> int:
+        """Count one failure that happened while everything this invoice depends on was healthy."""
+        with self._lock:
+            self._db.execute("update invoices set strikes=strikes+1 where id=?", (item_id,))
+        return self._db.execute("select strikes from invoices where id=?", (item_id,)).fetchone()["strikes"]
+
+    def head(self) -> dict | None:
+        """The oldest unfinished invoice, whatever its state."""
+        return self._row(self._db.execute(
+            "select * from invoices where status in ('queued','waiting','processing') "
+            "order by received_at, rowid limit 1").fetchone())
+
+    def make_due(self, item_id: str) -> None:
+        with self._lock:
+            self._db.execute("update invoices set next_attempt_at=0 where id=? and status='waiting'", (item_id,))
+
+    def requeue(self, item_id: str) -> bool:
+        """Put a failed invoice back in the queue (a person decided it is worth another go)."""
+        with self._lock:
+            cur = self._db.execute("update invoices set status='queued', strikes=0, next_attempt_at=0, "
+                                   "last_error=null, finished_at=null where id=? and status='failed'", (item_id,))
+        return cur.rowcount == 1
 
     def counts(self) -> dict[str, int]:
         out = {s: 0 for s in ("queued", "processing", "waiting", *FINAL)}

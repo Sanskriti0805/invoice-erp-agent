@@ -1,0 +1,36 @@
+#!/bin/bash
+# First boot: single-node Kubernetes, build the agent image from the repository, install the chart.
+set -euxo pipefail
+exec > >(tee /var/log/invoice-agent-setup.log) 2>&1
+
+# Whatever happens below, this machine does not outlive its budget.
+shutdown -h +${max_lifetime_minutes}
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y docker.io git python3-requests
+
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik --write-kubeconfig-mode 644" sh -
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+until kubectl get nodes 2>/dev/null | grep -q " Ready"; do sleep 3; done
+
+curl -fsSL https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz | tar -xz -C /tmp
+install /tmp/linux-amd64/helm /usr/local/bin/helm
+
+git clone ${repo_url} /opt/invoice-erp-agent
+cd /opt/invoice-erp-agent
+git checkout ${repo_ref}
+TAG=$(grep '^appVersion' deploy/helm/invoice-agent/Chart.yaml | tr -dc '0-9.')
+docker build -f deploy/Dockerfile -t "invoice-agent:$TAG" .
+docker save "invoice-agent:$TAG" | k3s ctr images import -
+
+helm install demo deploy/helm/invoice-agent \
+  --set model.provider=bedrock \
+  --set model.text="${bedrock_model_id}" \
+  --set model.vision="${bedrock_model_id}" \
+  --set model.ocr="" \
+  --set model.bedrockRegion="${bedrock_region}" \
+  --wait --timeout 25m
+
+date -u +%s > /var/lib/invoice-agent-ready
+echo "SETUP COMPLETE"

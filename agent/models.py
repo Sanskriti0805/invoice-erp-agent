@@ -83,3 +83,60 @@ class OllamaModel:
             return data["message"]["content"], usage
         except KeyError as e:
             raise ModelError(f"{self.name}: no message in the response") from e
+
+
+@dataclass
+class BedrockModel:
+    """A model served by Amazon Bedrock inside the caller's own AWS account.
+
+    Used where there is no local GPU. Credentials come from the machine's IAM role; nothing is
+    configured here but the model id and the region."""
+    name: str
+    region: str | None = None
+    max_tokens: int = 2000
+
+    def __post_init__(self):
+        import boto3                                    # only needed with this provider
+        from botocore.config import Config
+        self._client = boto3.client("bedrock-runtime", region_name=self.region or os.environ.get("AWS_REGION"),
+                                    config=Config(read_timeout=120, retries={"max_attempts": 3, "mode": "standard"}))
+
+    def read(self, prompt: str, schema: dict, image_png: bytes | None = None) -> tuple[dict, Usage]:
+        """Ask for JSON that fits `schema`, by making the model call one tool whose input is that schema."""
+        content = [{"text": prompt}]
+        if image_png is not None:
+            content.append({"image": {"format": "png", "source": {"bytes": image_png}}})
+        t0 = time.perf_counter()
+        try:
+            resp = self._client.converse(
+                modelId=self.name,
+                messages=[{"role": "user", "content": content}],
+                inferenceConfig={"maxTokens": self.max_tokens},
+                toolConfig={"tools": [{"toolSpec": {"name": "record_invoice",
+                                                    "description": "Record the fields copied from the invoice.",
+                                                    "inputSchema": {"json": schema}}}],
+                            "toolChoice": {"tool": {"name": "record_invoice"}}})
+        except Exception as e:                          # throttling, no access, network: all "try later"
+            raise ModelError(f"{self.name}: {type(e).__name__}: {str(e)[:200]}") from e
+        usage = Usage(self.name, time.perf_counter() - t0, resp.get("usage", {}).get("inputTokens", 0),
+                      resp.get("usage", {}).get("outputTokens", 0), 1)
+        for block in resp.get("output", {}).get("message", {}).get("content", []):
+            if "toolUse" in block:
+                return block["toolUse"]["input"], usage
+        raise ModelError(f"{self.name}: the reply did not contain the structured fields")
+
+    def ping(self) -> None:
+        """The cheapest possible real call: proves credentials, region and model access."""
+        try:
+            self._client.converse(modelId=self.name, messages=[{"role": "user", "content": [{"text": "ok"}]}],
+                                  inferenceConfig={"maxTokens": 1})
+        except Exception as e:
+            raise ModelError(f"{self.name}: {type(e).__name__}: {str(e)[:200]}") from e
+
+
+def make_model(name: str):
+    """The model class for the configured provider (MODEL_PROVIDER: "ollama" or "bedrock")."""
+    if os.environ.get("MODEL_PROVIDER", "ollama") == "bedrock":
+        return BedrockModel(name)
+    return OllamaModel(name)
+

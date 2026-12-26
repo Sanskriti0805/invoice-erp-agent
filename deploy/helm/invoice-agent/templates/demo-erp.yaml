@@ -24,7 +24,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "ia.labels" . | nindent 8 }}
+        {{- include "ia.stableLabels" . | nindent 8 }}
         app.kubernetes.io/component: db
     spec:
       containers:
@@ -81,7 +81,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "ia.labels" . | nindent 8 }}
+        {{- include "ia.stableLabels" . | nindent 8 }}
         app.kubernetes.io/component: odoo
     spec:
       securityContext: {fsGroup: 101}

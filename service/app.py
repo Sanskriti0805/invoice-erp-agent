@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 
 from agent.run import build, load_env
 
-from .health import health
+from .health import check_erp, check_model, health
 from .store import Store
 from .worker import Worker
 
@@ -83,10 +83,25 @@ class Metrics:
 load_env()                                              # a local .env, if there is one
 store = Store(os.environ.get("DATA_DIR", "./service-data"))
 metrics = Metrics()
-worker = Worker(store, build, metrics)
+
 _ocr = os.environ.get("OCR_MODEL", "glm-ocr")
 NEEDED_MODELS = sorted({os.environ.get("TEXT_MODEL", "bonsai-2:9b"), os.environ.get("VISION_MODEL", "bonsai-2:9b")}
                        | ({_ocr} if _ocr else set()))
+
+
+def dependency_ok(what: str) -> bool:
+    """Used by the worker to tell an outage (wait) from a problem with one invoice (strike)."""
+    try:
+        parts = worker._parts()
+    except Exception:
+        return False                                    # the ERP client cannot even be built
+    if what == "model":
+        return check_model(NEEDED_MODELS, parts[1])["ok"]
+    return check_erp(parts[0])["ok"]
+
+
+worker = Worker(store, build, metrics, dependency_ok)
+
 app = FastAPI(title="invoice-erp-agent", docs_url=None, redoc_url=None)
 
 
@@ -98,10 +113,10 @@ def start_worker():
 
 def _health() -> tuple[bool, dict]:
     try:
-        erp = worker._parts()[0]
+        parts = worker._parts()
     except Exception as e:                              # the ERP was never reachable since start-up
         return False, {"ok": False, "checks": {"erp": {"ok": False, "error": str(e)[:300]}}}
-    return health(erp, store, NEEDED_MODELS)
+    return health(parts[0], store, NEEDED_MODELS, parts[1])
 
 
 @app.put("/invoices/{filename}", status_code=202)
@@ -128,6 +143,15 @@ def one(item_id: str, full: bool = False):
 @app.get("/invoices")
 def many(status: str | None = None):
     return store.list(status)
+
+
+@app.post("/invoices/{item_id}/retry")
+def retry(item_id: str):
+    """Put a failed invoice back in the queue, once a person has dealt with whatever blocked it."""
+    if not store.requeue(item_id):
+        raise HTTPException(409, "only an invoice with status 'failed' can be retried")
+    log.info("failed invoice requeued by hand", extra={"item": item_id})
+    return store.get(item_id)
 
 
 @app.get("/health")

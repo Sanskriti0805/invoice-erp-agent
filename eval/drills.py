@@ -28,6 +28,7 @@ N = f"{REL}-invoice-agent"
 AGENT = "http://127.0.0.1:8080"
 ODOO = "http://127.0.0.1:18069"
 FINAL = ("posted", "held", "failed")
+WATCH_INTERVAL = 15                                     # the chart's watchdog.intervalSeconds
 TRUTH = {t["id"]: t for t in json.loads((ROOT / "testset" / "truth.json").read_text("utf-8")) if t["split"] == "practice"}
 ORDER = sorted(TRUTH)
 
@@ -40,8 +41,45 @@ def kubectl(*args: str, check: bool = True) -> str:
 
 
 def reset() -> None:
-    subprocess.run(["bash", str(ROOT / "deploy" / "kind" / "reset.sh"), REL], check=True, capture_output=True)
+    """Same steps as deploy/kind/reset.sh, in Python so it also runs where `bash` is not Git Bash."""
+    def sql(q: str) -> str:
+        return kubectl("exec", f"{N}-db-0", "--", "psql", "-U", "odoo", "-d", "postgres", "-Atc", q).strip()
+    kubectl("exec", f"deploy/{N}", "--", "sh", "-c", "rm -f /data/queue.sqlite3* /data/inbox/*", check=False)
+    kubectl("scale", f"deploy/{N}", f"deploy/{N}-odoo", "--replicas=0")
+    kubectl("wait", "--for=delete", "pod", "-l",
+            f"app.kubernetes.io/instance={REL},app.kubernetes.io/component in (odoo,agent)", "--timeout=90s", check=False)
+    sql("select pg_terminate_backend(pid) from pg_stat_activity where datname in ('invoice_agent','invoice_agent_seeded')")
+    if sql("select 1 from pg_database where datname='invoice_agent_seeded'") != "1":
+        raise RuntimeError("no snapshot yet: run deploy/kind/reset.sh once on a freshly installed release")
+    sql("drop database invoice_agent")
+    sql("create database invoice_agent template invoice_agent_seeded")
+    kubectl("scale", f"deploy/{N}", f"deploy/{N}-odoo", "--replicas=1")
+    kubectl("rollout", "status", f"deploy/{N}-odoo", "--timeout=180s")
+    kubectl("rollout", "status", f"deploy/{N}", "--timeout=120s")
     wait_healthy(180)
+    settle_alarm()
+
+
+def settle_alarm(timeout: float = 120) -> None:
+    """The reset itself takes the agent down, which trips the alarm. Wait until the watchdog has
+    seen the service healthy again, so the next alert it raises belongs to the drill."""
+    t0 = time.time()
+    time.sleep(WATCH_INTERVAL + 3)
+    while time.time() - t0 < timeout:
+        recent = watchdog_events(time.time() - 2 * WATCH_INTERVAL - 5)
+        if not any(e.get("event") in ("unhealthy", "ALERT") for e in recent):
+            return
+        time.sleep(3)
+    raise RuntimeError("the alarm did not settle after the reset")
+
+
+def odoo_own_health(timeout: int = 45) -> str:
+    """Odoo's own "am I up" page, asked from inside its pod."""
+    t0 = time.time()
+    out = kubectl("exec", f"deploy/{N}-odoo", "--", "python3", "-c",
+                  f"import urllib.request as u;r=u.urlopen('http://127.0.0.1:8069/web/health',timeout={timeout});"
+                  "print(r.status,r.read().decode())", check=False).strip()
+    return f"{out or 'no answer'} (answered in {round(time.time() - t0, 1)} s)"
 
 
 def wait_healthy(timeout: float) -> float:
@@ -167,6 +205,8 @@ def tally(items: dict[str, dict], odoo: OdooView) -> dict:
         "bills_in_erp": len(bills),
         "invoice_numbers_with_more_than_one_bill": sorted(n for n in numbers if per_number.get(n, 0) > 1),
         "statuses": {k: f"{i.get('status')} (attempts {i.get('attempts')})" for k, i in items.items()},
+        "failed_details": {k: (i.get("result") or {}).get("errors") or i.get("last_error")
+                           for k, i in items.items() if i.get("status") == "failed"},
     }
 
 
@@ -199,12 +239,12 @@ def db_paused(odoo: OdooView) -> dict:
     kubectl("scale", f"statefulset/{N}-db", "--replicas=0")
     ids = {k: put(k) for k in ORDER[:3]}
     time.sleep(60)
-    try:
-        shallow = requests.get(f"{ODOO}/web/health", timeout=10).status_code     # Odoo's own "am I up" page
-    except requests.RequestException:
-        shallow = 0
+    shallow = odoo_own_health()
+    odoo_pod = kubectl("get", "pods", "-l", f"app.kubernetes.io/instance={REL},app.kubernetes.io/component=odoo",
+                       "--no-headers", check=False).split()[1:3]
     code, body = health()
-    during = {"odoo_own_health_page": shallow, "agent_live": live(), "agent_health": code,
+    during = {"odoo_own_health_page": shallow, "odoo_pod_ready_and_status": odoo_pod,
+              "agent_live": live(), "agent_health": code,
               "agent_health_erp_error": body.get("checks", {}).get("erp", {}).get("error", "")[:160]}
     t1 = time.time()
     kubectl("scale", f"statefulset/{N}-db", "--replicas=1")

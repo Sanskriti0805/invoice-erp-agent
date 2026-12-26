@@ -47,7 +47,7 @@ spec:
             - {name: VISION_MODEL, value: {{ .Values.model.vision | quote }}}
             - {name: OCR_MODEL, value: {{ .Values.model.ocr | quote }}}
             - {name: AWS_REGION, value: {{ .Values.model.bedrockRegion | quote }}}
-            - {name: MODEL_GIVE_UP_AFTER, value: {{ .Values.model.giveUpAfter | quote }}}
+            - {name: STRIKES_BEFORE_SETTING_ASIDE, value: {{ .Values.queue.strikes | quote }}}
             - {name: DATA_DIR, value: /data}
           volumeMounts:
             - {name: queue, mountPath: /data}
