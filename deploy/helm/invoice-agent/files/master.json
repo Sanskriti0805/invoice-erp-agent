@@ -1,0 +1,1857 @@
+{
+ "buyer": {
+  "name": "Hirschmatt Apparatebau AG",
+  "street": "Werkstrasse 14",
+  "city": "8400 Winterthur",
+  "country": "Switzerland",
+  "customer_no": "K-20417"
+ },
+ "currency": "CHF",
+ "tax_rate": "8.1",
+ "suppliers": [
+  {
+   "key": "brunnhalde",
+   "name": "Brunnhalde Verpackung AG",
+   "street": "Industrieweg 7",
+   "city": "3018 Bern",
+   "vat": "CHE-481.220.915 MWST"
+  },
+  {
+   "key": "tannwald",
+   "name": "Tannwald Elektrotechnik GmbH",
+   "street": "Rosenbergstrasse 52",
+   "city": "9000 St. Gallen",
+   "vat": "CHE-207.664.038 MWST"
+  },
+  {
+   "key": "lumeo",
+   "name": "Lumeo Office Supplies Ltd",
+   "street": "Hardturmstrasse 120",
+   "city": "8005 Zürich",
+   "vat": "CHE-355.901.442 VAT"
+  },
+  {
+   "key": "kestrel",
+   "name": "Kestrel Industrial Components Ltd",
+   "street": "Route de Chancy 88",
+   "city": "1213 Petit-Lancy",
+   "vat": "CHE-118.730.256 VAT"
+  },
+  {
+   "key": "marlowe",
+   "name": "Marlowe Lab Supplies Ltd",
+   "street": "Gewerbepark 3",
+   "city": "4142 Münchenstein",
+   "vat": "CHE-290.417.683 VAT"
+  },
+  {
+   "key": "quillon",
+   "name": "Quillon Tooling Ltd",
+   "street": "Via Cantonale 21",
+   "city": "6928 Manno",
+   "vat": "CHE-402.158.779 VAT"
+  }
+ ],
+ "products": [
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-1001",
+   "name": "Faltkarton 400x300x200 mm, braun",
+   "price": "1.85"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-1014",
+   "name": "Faltkarton 600x400x400 mm, doppelwellig",
+   "price": "3.40"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-2030",
+   "name": "Stretchfolie 500 mm x 300 m, transparent",
+   "price": "9.90"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-2077",
+   "name": "Packband PP 48 mm x 66 m, braun",
+   "price": "1.25"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-3102",
+   "name": "Luftpolsterfolie 1 m x 50 m",
+   "price": "32.50"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-3155",
+   "name": "Kantenschutzwinkel 35x35x1000 mm",
+   "price": "0.78"
+  },
+  {
+   "supplier": "brunnhalde",
+   "sku": "BV-4009",
+   "name": "Europalette EPAL 1200x800 mm",
+   "price": "18.60"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-5510",
+   "name": "Leitungsschutzschalter B16 1-polig",
+   "price": "6.45"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-5525",
+   "name": "Fehlerstromschutzschalter 40 A 30 mA",
+   "price": "38.90"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-6200",
+   "name": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+   "price": "84.00"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-6218",
+   "name": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+   "price": "112.50"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-7003",
+   "name": "Schütz 3-polig 24 V AC, 9 A",
+   "price": "21.30"
+  },
+  {
+   "supplier": "tannwald",
+   "sku": "TE-7040",
+   "name": "Not-Aus-Taster mit Gehäuse",
+   "price": "27.80"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-A4-80",
+   "name": "Copy paper A4 80 g, box of 5 reams",
+   "price": "24.90"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-TN-22",
+   "name": "Toner cartridge black, 6000 pages",
+   "price": "89.00"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-FD-10",
+   "name": "Lever arch file 7 cm, blue",
+   "price": "3.20"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-PN-50",
+   "name": "Ballpoint pen blue, pack of 50",
+   "price": "14.50"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-WB-12",
+   "name": "Whiteboard 120x90 cm, magnetic",
+   "price": "118.00"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-CH-01",
+   "name": "Office chair, mesh back, adjustable",
+   "price": "249.00"
+  },
+  {
+   "supplier": "lumeo",
+   "sku": "LO-LB-30",
+   "name": "Address labels 70x37 mm, 100 sheets",
+   "price": "19.80"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-BR-6204",
+   "name": "Deep groove ball bearing 6204-2RS",
+   "price": "4.35"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-BR-6308",
+   "name": "Deep groove ball bearing 6308-ZZ",
+   "price": "12.80"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-VB-A42",
+   "name": "V-belt A42, 13x1067 mm",
+   "price": "7.60"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-HX-M10",
+   "name": "Hex bolt M10x40, zinc plated, box of 100",
+   "price": "16.90"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-SL-25",
+   "name": "Shaft seal 25x40x7 NBR",
+   "price": "2.15"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-CP-19",
+   "name": "Jaw coupling 19 mm bore, with spider",
+   "price": "34.50"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-LB-400",
+   "name": "Lithium grease cartridge 400 g",
+   "price": "5.90"
+  },
+  {
+   "supplier": "kestrel",
+   "sku": "K-GR-M12",
+   "name": "Gas spring 250 N, M8 ends",
+   "price": "28.40"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-GL-250",
+   "name": "Glass beaker 250 ml, borosilicate",
+   "price": "4.70"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-PT-100",
+   "name": "Pipette tips 100-1000 ul, rack of 96",
+   "price": "8.90"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-NG-M",
+   "name": "Nitrile gloves size M, box of 200",
+   "price": "13.40"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-ET-25",
+   "name": "Ethanol 96%, 2.5 l",
+   "price": "22.00"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-FP-110",
+   "name": "Filter paper 110 mm, pack of 100",
+   "price": "11.60"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-TH-01",
+   "name": "Digital thermometer -50 to 300 C",
+   "price": "39.50"
+  },
+  {
+   "supplier": "marlowe",
+   "sku": "ML-SC-50",
+   "name": "Sample containers 50 ml, pack of 500",
+   "price": "64.00"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-EM-08",
+   "name": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+   "price": "31.20"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-DR-65",
+   "name": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+   "price": "18.40"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-IN-CN",
+   "name": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+   "price": "72.00"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-TP-M6",
+   "name": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+   "price": "9.85"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-CL-01",
+   "name": "Cutting fluid concentrate, water miscible, 20 l canister",
+   "price": "96.00"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-VS-125",
+   "name": "Precision machine vice 125 mm jaw width, hardened and ground",
+   "price": "289.00"
+  },
+  {
+   "supplier": "quillon",
+   "sku": "QT-DG-150",
+   "name": "Digital caliper 150 mm, IP54, with data output",
+   "price": "58.50"
+  }
+ ],
+ "purchase_orders": [
+  {
+   "number": "P00001",
+   "supplier": "marlowe",
+   "date": "2026-10-18",
+   "lines": [
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 49,
+     "unit_price": "22.00"
+    },
+    {
+     "sku": "ML-NG-M",
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 231,
+     "unit_price": "13.40"
+    },
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 143,
+     "unit_price": "4.70"
+    },
+    {
+     "sku": "ML-SC-50",
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 55,
+     "unit_price": "64.00"
+    }
+   ]
+  },
+  {
+   "number": "P00002",
+   "supplier": "lumeo",
+   "date": "2026-10-22",
+   "lines": [
+    {
+     "sku": "LO-CH-01",
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 10,
+     "unit_price": "249.00"
+    },
+    {
+     "sku": "LO-PN-50",
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 15,
+     "unit_price": "14.50"
+    },
+    {
+     "sku": "LO-A4-80",
+     "description": "Copy paper A4 80 g, box of 5 reams",
+     "quantity": 42,
+     "unit_price": "24.90"
+    }
+   ]
+  },
+  {
+   "number": "P00003",
+   "supplier": "marlowe",
+   "date": "2026-10-12",
+   "lines": [
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 39,
+     "unit_price": "22.00"
+    },
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 41,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-SC-50",
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 26,
+     "unit_price": "64.00"
+    },
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 47,
+     "unit_price": "4.70"
+    }
+   ]
+  },
+  {
+   "number": "P00004",
+   "supplier": "lumeo",
+   "date": "2026-10-31",
+   "lines": [
+    {
+     "sku": "LO-PN-50",
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 112,
+     "unit_price": "14.50"
+    },
+    {
+     "sku": "LO-CH-01",
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 12,
+     "unit_price": "249.00"
+    },
+    {
+     "sku": "LO-FD-10",
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 104,
+     "unit_price": "3.20"
+    },
+    {
+     "sku": "LO-LB-30",
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 37,
+     "unit_price": "19.80"
+    }
+   ]
+  },
+  {
+   "number": "P00005",
+   "supplier": "kestrel",
+   "date": "2026-10-02",
+   "lines": [
+    {
+     "sku": "K-HX-M10",
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 202,
+     "unit_price": "16.90"
+    },
+    {
+     "sku": "K-LB-400",
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 148,
+     "unit_price": "5.90"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 227,
+     "unit_price": "2.15"
+    }
+   ]
+  },
+  {
+   "number": "P00006",
+   "supplier": "brunnhalde",
+   "date": "2026-10-06",
+   "lines": [
+    {
+     "sku": "BV-3102",
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 44,
+     "unit_price": "32.50"
+    },
+    {
+     "sku": "BV-2077",
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 225,
+     "unit_price": "1.25"
+    },
+    {
+     "sku": "BV-3155",
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 53,
+     "unit_price": "0.78"
+    }
+   ]
+  },
+  {
+   "number": "P00007",
+   "supplier": "brunnhalde",
+   "date": "2026-11-06",
+   "lines": [
+    {
+     "sku": "BV-1001",
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 110,
+     "unit_price": "1.85"
+    },
+    {
+     "sku": "BV-2030",
+     "description": "Stretchfolie 500 mm x 300 m, transparent",
+     "quantity": 170,
+     "unit_price": "9.90"
+    },
+    {
+     "sku": "BV-1014",
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 104,
+     "unit_price": "3.40"
+    }
+   ]
+  },
+  {
+   "number": "P00008",
+   "supplier": "lumeo",
+   "date": "2026-10-24",
+   "lines": [
+    {
+     "sku": "LO-LB-30",
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 217,
+     "unit_price": "19.80"
+    },
+    {
+     "sku": "LO-CH-01",
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 11,
+     "unit_price": "249.00"
+    },
+    {
+     "sku": "LO-A4-80",
+     "description": "Copy paper A4 80 g, box of 5 reams",
+     "quantity": 57,
+     "unit_price": "24.90"
+    }
+   ]
+  },
+  {
+   "number": "P00009",
+   "supplier": "kestrel",
+   "date": "2026-11-10",
+   "lines": [
+    {
+     "sku": "K-CP-19",
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 33,
+     "unit_price": "34.50"
+    },
+    {
+     "sku": "K-LB-400",
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 137,
+     "unit_price": "5.90"
+    }
+   ]
+  },
+  {
+   "number": "P00010",
+   "supplier": "marlowe",
+   "date": "2026-10-09",
+   "lines": [
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 52,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 48,
+     "unit_price": "22.00"
+    }
+   ]
+  },
+  {
+   "number": "P00011",
+   "supplier": "marlowe",
+   "date": "2026-10-17",
+   "lines": [
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 211,
+     "unit_price": "11.60"
+    },
+    {
+     "sku": "ML-SC-50",
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 32,
+     "unit_price": "64.00"
+    },
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 97,
+     "unit_price": "4.70"
+    },
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 218,
+     "unit_price": "8.90"
+    },
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 31,
+     "unit_price": "39.50"
+    }
+   ]
+  },
+  {
+   "number": "P00012",
+   "supplier": "kestrel",
+   "date": "2026-11-11",
+   "lines": [
+    {
+     "sku": "K-CP-19",
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 33,
+     "unit_price": "34.50"
+    },
+    {
+     "sku": "K-VB-A42",
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 13,
+     "unit_price": "7.60"
+    },
+    {
+     "sku": "K-BR-6308",
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 219,
+     "unit_price": "12.80"
+    }
+   ]
+  },
+  {
+   "number": "P00013",
+   "supplier": "marlowe",
+   "date": "2026-11-16",
+   "lines": [
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 47,
+     "unit_price": "39.50"
+    }
+   ]
+  },
+  {
+   "number": "P00014",
+   "supplier": "marlowe",
+   "date": "2026-10-04",
+   "lines": [
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 47,
+     "unit_price": "22.00"
+    },
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 231,
+     "unit_price": "8.90"
+    },
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 33,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 236,
+     "unit_price": "11.60"
+    }
+   ]
+  },
+  {
+   "number": "P00015",
+   "supplier": "marlowe",
+   "date": "2026-11-13",
+   "lines": [
+    {
+     "sku": "ML-NG-M",
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 183,
+     "unit_price": "13.40"
+    },
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 18,
+     "unit_price": "22.00"
+    }
+   ]
+  },
+  {
+   "number": "P00016",
+   "supplier": "lumeo",
+   "date": "2026-10-25",
+   "lines": [
+    {
+     "sku": "LO-PN-50",
+     "description": "Ballpoint pen blue, pack of 50",
+     "quantity": 172,
+     "unit_price": "14.50"
+    },
+    {
+     "sku": "LO-WB-12",
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 2,
+     "unit_price": "118.00"
+    },
+    {
+     "sku": "LO-FD-10",
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 46,
+     "unit_price": "3.20"
+    }
+   ]
+  },
+  {
+   "number": "P00017",
+   "supplier": "tannwald",
+   "date": "2026-10-31",
+   "lines": [
+    {
+     "sku": "TE-5510",
+     "description": "Leitungsschutzschalter B16 1-polig",
+     "quantity": 8,
+     "unit_price": "6.45"
+    },
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 16,
+     "unit_price": "38.90"
+    },
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 20,
+     "unit_price": "21.30"
+    }
+   ]
+  },
+  {
+   "number": "P00018",
+   "supplier": "marlowe",
+   "date": "2026-11-14",
+   "lines": [
+    {
+     "sku": "ML-SC-50",
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 46,
+     "unit_price": "64.00"
+    },
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 30,
+     "unit_price": "4.70"
+    }
+   ]
+  },
+  {
+   "number": "P00019",
+   "supplier": "marlowe",
+   "date": "2026-10-12",
+   "lines": [
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 19,
+     "unit_price": "22.00"
+    },
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 21,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 170,
+     "unit_price": "4.70"
+    },
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 31,
+     "unit_price": "8.90"
+    },
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 84,
+     "unit_price": "11.60"
+    }
+   ]
+  },
+  {
+   "number": "P00020",
+   "supplier": "kestrel",
+   "date": "2026-10-07",
+   "lines": [
+    {
+     "sku": "K-LB-400",
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 192,
+     "unit_price": "5.90"
+    },
+    {
+     "sku": "K-GR-M12",
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 58,
+     "unit_price": "28.40"
+    },
+    {
+     "sku": "K-BR-6308",
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 142,
+     "unit_price": "12.80"
+    },
+    {
+     "sku": "K-VB-A42",
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 133,
+     "unit_price": "7.60"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 103,
+     "unit_price": "2.15"
+    }
+   ]
+  },
+  {
+   "number": "P00021",
+   "supplier": "tannwald",
+   "date": "2026-11-18",
+   "lines": [
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 37,
+     "unit_price": "21.30"
+    },
+    {
+     "sku": "TE-7040",
+     "description": "Not-Aus-Taster mit Gehäuse",
+     "quantity": 1,
+     "unit_price": "27.80"
+    }
+   ]
+  },
+  {
+   "number": "P00022",
+   "supplier": "tannwald",
+   "date": "2026-10-24",
+   "lines": [
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 36,
+     "unit_price": "38.90"
+    },
+    {
+     "sku": "TE-6200",
+     "description": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+     "quantity": 9,
+     "unit_price": "84.00"
+    },
+    {
+     "sku": "TE-5510",
+     "description": "Leitungsschutzschalter B16 1-polig",
+     "quantity": 143,
+     "unit_price": "6.45"
+    },
+    {
+     "sku": "TE-6218",
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 3,
+     "unit_price": "112.50"
+    }
+   ]
+  },
+  {
+   "number": "P00023",
+   "supplier": "kestrel",
+   "date": "2026-10-23",
+   "lines": [
+    {
+     "sku": "K-BR-6204",
+     "description": "Deep groove ball bearing 6204-2RS",
+     "quantity": 217,
+     "unit_price": "4.35"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 188,
+     "unit_price": "2.15"
+    },
+    {
+     "sku": "K-HX-M10",
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 28,
+     "unit_price": "16.90"
+    }
+   ]
+  },
+  {
+   "number": "P00024",
+   "supplier": "marlowe",
+   "date": "2026-11-03",
+   "lines": [
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 217,
+     "unit_price": "11.60"
+    },
+    {
+     "sku": "ML-NG-M",
+     "description": "Nitrile gloves size M, box of 200",
+     "quantity": 139,
+     "unit_price": "13.40"
+    }
+   ]
+  },
+  {
+   "number": "P00025",
+   "supplier": "kestrel",
+   "date": "2026-10-01",
+   "lines": [
+    {
+     "sku": "K-VB-A42",
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 36,
+     "unit_price": "7.60"
+    }
+   ]
+  },
+  {
+   "number": "P00026",
+   "supplier": "lumeo",
+   "date": "2026-10-16",
+   "lines": [
+    {
+     "sku": "LO-LB-30",
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 31,
+     "unit_price": "19.80"
+    },
+    {
+     "sku": "LO-CH-01",
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 8,
+     "unit_price": "249.00"
+    },
+    {
+     "sku": "LO-TN-22",
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 36,
+     "unit_price": "89.00"
+    }
+   ]
+  },
+  {
+   "number": "P00027",
+   "supplier": "lumeo",
+   "date": "2026-10-27",
+   "lines": [
+    {
+     "sku": "LO-WB-12",
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 3,
+     "unit_price": "118.00"
+    },
+    {
+     "sku": "LO-LB-30",
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 27,
+     "unit_price": "19.80"
+    },
+    {
+     "sku": "LO-CH-01",
+     "description": "Office chair, mesh back, adjustable",
+     "quantity": 9,
+     "unit_price": "249.00"
+    }
+   ]
+  },
+  {
+   "number": "P00028",
+   "supplier": "quillon",
+   "date": "2026-10-20",
+   "lines": [
+    {
+     "sku": "QT-DR-65",
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 218,
+     "unit_price": "18.40"
+    },
+    {
+     "sku": "QT-IN-CN",
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 26,
+     "unit_price": "72.00"
+    },
+    {
+     "sku": "QT-DG-150",
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 52,
+     "unit_price": "58.50"
+    }
+   ]
+  },
+  {
+   "number": "P00029",
+   "supplier": "marlowe",
+   "date": "2026-11-03",
+   "lines": [
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 109,
+     "unit_price": "8.90"
+    }
+   ]
+  },
+  {
+   "number": "P00030",
+   "supplier": "brunnhalde",
+   "date": "2026-10-09",
+   "lines": [
+    {
+     "sku": "BV-1014",
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 55,
+     "unit_price": "3.40"
+    }
+   ]
+  },
+  {
+   "number": "P00031",
+   "supplier": "lumeo",
+   "date": "2026-11-08",
+   "lines": [
+    {
+     "sku": "LO-FD-10",
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 2,
+     "unit_price": "3.20"
+    },
+    {
+     "sku": "LO-TN-22",
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 54,
+     "unit_price": "89.00"
+    },
+    {
+     "sku": "LO-WB-12",
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 12,
+     "unit_price": "118.00"
+    }
+   ]
+  },
+  {
+   "number": "P00032",
+   "supplier": "brunnhalde",
+   "date": "2026-11-20",
+   "lines": [
+    {
+     "sku": "BV-1014",
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 150,
+     "unit_price": "3.40"
+    }
+   ]
+  },
+  {
+   "number": "P00033",
+   "supplier": "brunnhalde",
+   "date": "2026-11-19",
+   "lines": [
+    {
+     "sku": "BV-1001",
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 199,
+     "unit_price": "1.85"
+    },
+    {
+     "sku": "BV-4009",
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 156,
+     "unit_price": "18.60"
+    },
+    {
+     "sku": "BV-2077",
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 215,
+     "unit_price": "1.25"
+    }
+   ]
+  },
+  {
+   "number": "P00034",
+   "supplier": "quillon",
+   "date": "2026-11-13",
+   "lines": [
+    {
+     "sku": "QT-IN-CN",
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 23,
+     "unit_price": "72.00"
+    },
+    {
+     "sku": "QT-TP-M6",
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 162,
+     "unit_price": "9.85"
+    },
+    {
+     "sku": "QT-EM-08",
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 9,
+     "unit_price": "31.20"
+    },
+    {
+     "sku": "QT-DG-150",
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 16,
+     "unit_price": "58.50"
+    },
+    {
+     "sku": "QT-VS-125",
+     "description": "Precision machine vice 125 mm jaw width, hardened and ground",
+     "quantity": 3,
+     "unit_price": "289.00"
+    }
+   ]
+  },
+  {
+   "number": "P00035",
+   "supplier": "marlowe",
+   "date": "2026-10-31",
+   "lines": [
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 79,
+     "unit_price": "11.60"
+    },
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 9,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-SC-50",
+     "description": "Sample containers 50 ml, pack of 500",
+     "quantity": 32,
+     "unit_price": "64.00"
+    }
+   ]
+  },
+  {
+   "number": "P00036",
+   "supplier": "kestrel",
+   "date": "2026-10-14",
+   "lines": [
+    {
+     "sku": "K-VB-A42",
+     "description": "V-belt A42, 13x1067 mm",
+     "quantity": 126,
+     "unit_price": "7.60"
+    },
+    {
+     "sku": "K-GR-M12",
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 48,
+     "unit_price": "28.40"
+    }
+   ]
+  },
+  {
+   "number": "P00037",
+   "supplier": "tannwald",
+   "date": "2026-10-12",
+   "lines": [
+    {
+     "sku": "TE-6218",
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 2,
+     "unit_price": "112.50"
+    },
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 24,
+     "unit_price": "21.30"
+    },
+    {
+     "sku": "TE-7040",
+     "description": "Not-Aus-Taster mit Gehäuse",
+     "quantity": 19,
+     "unit_price": "27.80"
+    },
+    {
+     "sku": "TE-6200",
+     "description": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+     "quantity": 23,
+     "unit_price": "84.00"
+    },
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 57,
+     "unit_price": "38.90"
+    }
+   ]
+  },
+  {
+   "number": "P00038",
+   "supplier": "quillon",
+   "date": "2026-10-08",
+   "lines": [
+    {
+     "sku": "QT-TP-M6",
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 2,
+     "unit_price": "9.85"
+    },
+    {
+     "sku": "QT-IN-CN",
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 3,
+     "unit_price": "72.00"
+    }
+   ]
+  },
+  {
+   "number": "P00039",
+   "supplier": "quillon",
+   "date": "2026-11-11",
+   "lines": [
+    {
+     "sku": "QT-TP-M6",
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 28,
+     "unit_price": "9.85"
+    },
+    {
+     "sku": "QT-VS-125",
+     "description": "Precision machine vice 125 mm jaw width, hardened and ground",
+     "quantity": 8,
+     "unit_price": "289.00"
+    }
+   ]
+  },
+  {
+   "number": "P00040",
+   "supplier": "kestrel",
+   "date": "2026-11-19",
+   "lines": [
+    {
+     "sku": "K-BR-6308",
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 82,
+     "unit_price": "12.80"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 154,
+     "unit_price": "2.15"
+    }
+   ]
+  },
+  {
+   "number": "P00041",
+   "supplier": "lumeo",
+   "date": "2026-10-20",
+   "lines": [
+    {
+     "sku": "LO-TN-22",
+     "description": "Toner cartridge black, 6000 pages",
+     "quantity": 2,
+     "unit_price": "89.00"
+    },
+    {
+     "sku": "LO-FD-10",
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 15,
+     "unit_price": "3.20"
+    }
+   ]
+  },
+  {
+   "number": "P00042",
+   "supplier": "brunnhalde",
+   "date": "2026-11-20",
+   "lines": [
+    {
+     "sku": "BV-4009",
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 169,
+     "unit_price": "18.60"
+    },
+    {
+     "sku": "BV-1014",
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 62,
+     "unit_price": "3.40"
+    },
+    {
+     "sku": "BV-3102",
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 15,
+     "unit_price": "32.50"
+    }
+   ]
+  },
+  {
+   "number": "P00043",
+   "supplier": "kestrel",
+   "date": "2026-10-20",
+   "lines": [
+    {
+     "sku": "K-BR-6308",
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 135,
+     "unit_price": "12.80"
+    },
+    {
+     "sku": "K-CP-19",
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 48,
+     "unit_price": "34.50"
+    },
+    {
+     "sku": "K-GR-M12",
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 25,
+     "unit_price": "28.40"
+    }
+   ]
+  },
+  {
+   "number": "P00044",
+   "supplier": "tannwald",
+   "date": "2026-11-06",
+   "lines": [
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 12,
+     "unit_price": "38.90"
+    },
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 45,
+     "unit_price": "21.30"
+    }
+   ]
+  },
+  {
+   "number": "P00045",
+   "supplier": "quillon",
+   "date": "2026-10-21",
+   "lines": [
+    {
+     "sku": "QT-EM-08",
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 23,
+     "unit_price": "31.20"
+    },
+    {
+     "sku": "QT-DG-150",
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 1,
+     "unit_price": "58.50"
+    },
+    {
+     "sku": "QT-DR-65",
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 61,
+     "unit_price": "18.40"
+    }
+   ]
+  },
+  {
+   "number": "P00046",
+   "supplier": "brunnhalde",
+   "date": "2026-11-20",
+   "lines": [
+    {
+     "sku": "BV-3155",
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 98,
+     "unit_price": "0.78"
+    },
+    {
+     "sku": "BV-2077",
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 198,
+     "unit_price": "1.25"
+    },
+    {
+     "sku": "BV-1014",
+     "description": "Faltkarton 600x400x400 mm, doppelwellig",
+     "quantity": 216,
+     "unit_price": "3.40"
+    }
+   ]
+  },
+  {
+   "number": "P00047",
+   "supplier": "kestrel",
+   "date": "2026-10-24",
+   "lines": [
+    {
+     "sku": "K-CP-19",
+     "description": "Jaw coupling 19 mm bore, with spider",
+     "quantity": 32,
+     "unit_price": "34.50"
+    },
+    {
+     "sku": "K-GR-M12",
+     "description": "Gas spring 250 N, M8 ends",
+     "quantity": 16,
+     "unit_price": "28.40"
+    },
+    {
+     "sku": "K-HX-M10",
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 139,
+     "unit_price": "16.90"
+    },
+    {
+     "sku": "K-BR-6308",
+     "description": "Deep groove ball bearing 6308-ZZ",
+     "quantity": 224,
+     "unit_price": "12.80"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 162,
+     "unit_price": "2.15"
+    }
+   ]
+  },
+  {
+   "number": "P00048",
+   "supplier": "brunnhalde",
+   "date": "2026-10-31",
+   "lines": [
+    {
+     "sku": "BV-3102",
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 5,
+     "unit_price": "32.50"
+    },
+    {
+     "sku": "BV-2030",
+     "description": "Stretchfolie 500 mm x 300 m, transparent",
+     "quantity": 235,
+     "unit_price": "9.90"
+    },
+    {
+     "sku": "BV-4009",
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 61,
+     "unit_price": "18.60"
+    }
+   ]
+  },
+  {
+   "number": "P00049",
+   "supplier": "quillon",
+   "date": "2026-11-07",
+   "lines": [
+    {
+     "sku": "QT-DR-65",
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 93,
+     "unit_price": "18.40"
+    }
+   ]
+  },
+  {
+   "number": "P00050",
+   "supplier": "marlowe",
+   "date": "2026-11-20",
+   "lines": [
+    {
+     "sku": "ML-GL-250",
+     "description": "Glass beaker 250 ml, borosilicate",
+     "quantity": 99,
+     "unit_price": "4.70"
+    }
+   ]
+  },
+  {
+   "number": "P00051",
+   "supplier": "brunnhalde",
+   "date": "2026-10-26",
+   "lines": [
+    {
+     "sku": "BV-3102",
+     "description": "Luftpolsterfolie 1 m x 50 m",
+     "quantity": 12,
+     "unit_price": "32.50"
+    },
+    {
+     "sku": "BV-1001",
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 123,
+     "unit_price": "1.85"
+    },
+    {
+     "sku": "BV-2077",
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 234,
+     "unit_price": "1.25"
+    },
+    {
+     "sku": "BV-3155",
+     "description": "Kantenschutzwinkel 35x35x1000 mm",
+     "quantity": 232,
+     "unit_price": "0.78"
+    }
+   ]
+  },
+  {
+   "number": "P00052",
+   "supplier": "lumeo",
+   "date": "2026-11-03",
+   "lines": [
+    {
+     "sku": "LO-FD-10",
+     "description": "Lever arch file 7 cm, blue",
+     "quantity": 212,
+     "unit_price": "3.20"
+    },
+    {
+     "sku": "LO-WB-12",
+     "description": "Whiteboard 120x90 cm, magnetic",
+     "quantity": 11,
+     "unit_price": "118.00"
+    },
+    {
+     "sku": "LO-LB-30",
+     "description": "Address labels 70x37 mm, 100 sheets",
+     "quantity": 169,
+     "unit_price": "19.80"
+    }
+   ]
+  },
+  {
+   "number": "P00053",
+   "supplier": "marlowe",
+   "date": "2026-10-07",
+   "lines": [
+    {
+     "sku": "ML-FP-110",
+     "description": "Filter paper 110 mm, pack of 100",
+     "quantity": 51,
+     "unit_price": "11.60"
+    },
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 93,
+     "unit_price": "8.90"
+    },
+    {
+     "sku": "ML-ET-25",
+     "description": "Ethanol 96%, 2.5 l",
+     "quantity": 43,
+     "unit_price": "22.00"
+    }
+   ]
+  },
+  {
+   "number": "P00054",
+   "supplier": "quillon",
+   "date": "2026-11-05",
+   "lines": [
+    {
+     "sku": "QT-DG-150",
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 31,
+     "unit_price": "58.50"
+    },
+    {
+     "sku": "QT-CL-01",
+     "description": "Cutting fluid concentrate, water miscible, 20 l canister",
+     "quantity": 48,
+     "unit_price": "96.00"
+    },
+    {
+     "sku": "QT-EM-08",
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 51,
+     "unit_price": "31.20"
+    },
+    {
+     "sku": "QT-DR-65",
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 215,
+     "unit_price": "18.40"
+    }
+   ]
+  },
+  {
+   "number": "P00055",
+   "supplier": "tannwald",
+   "date": "2026-10-12",
+   "lines": [
+    {
+     "sku": "TE-6200",
+     "description": "Installationskabel NYM-J 3x1.5 mm2, 100 m",
+     "quantity": 22,
+     "unit_price": "84.00"
+    },
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 58,
+     "unit_price": "21.30"
+    },
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 39,
+     "unit_price": "38.90"
+    },
+    {
+     "sku": "TE-6218",
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 11,
+     "unit_price": "112.50"
+    }
+   ]
+  },
+  {
+   "number": "P00056",
+   "supplier": "brunnhalde",
+   "date": "2026-11-09",
+   "lines": [
+    {
+     "sku": "BV-4009",
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 10,
+     "unit_price": "18.60"
+    },
+    {
+     "sku": "BV-1001",
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 9,
+     "unit_price": "1.85"
+    }
+   ]
+  },
+  {
+   "number": "P00057",
+   "supplier": "marlowe",
+   "date": "2026-10-20",
+   "lines": [
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 42,
+     "unit_price": "39.50"
+    }
+   ]
+  },
+  {
+   "number": "P00058",
+   "supplier": "brunnhalde",
+   "date": "2026-11-13",
+   "lines": [
+    {
+     "sku": "BV-4009",
+     "description": "Europalette EPAL 1200x800 mm",
+     "quantity": 208,
+     "unit_price": "18.60"
+    },
+    {
+     "sku": "BV-1001",
+     "description": "Faltkarton 400x300x200 mm, braun",
+     "quantity": 191,
+     "unit_price": "1.85"
+    },
+    {
+     "sku": "BV-2077",
+     "description": "Packband PP 48 mm x 66 m, braun",
+     "quantity": 33,
+     "unit_price": "1.25"
+    }
+   ]
+  },
+  {
+   "number": "P00059",
+   "supplier": "tannwald",
+   "date": "2026-10-23",
+   "lines": [
+    {
+     "sku": "TE-5510",
+     "description": "Leitungsschutzschalter B16 1-polig",
+     "quantity": 33,
+     "unit_price": "6.45"
+    },
+    {
+     "sku": "TE-7003",
+     "description": "Schütz 3-polig 24 V AC, 9 A",
+     "quantity": 16,
+     "unit_price": "21.30"
+    },
+    {
+     "sku": "TE-6218",
+     "description": "Installationskabel NYM-J 5x2.5 mm2, 50 m",
+     "quantity": 10,
+     "unit_price": "112.50"
+    },
+    {
+     "sku": "TE-5525",
+     "description": "Fehlerstromschutzschalter 40 A 30 mA",
+     "quantity": 8,
+     "unit_price": "38.90"
+    },
+    {
+     "sku": "TE-7040",
+     "description": "Not-Aus-Taster mit Gehäuse",
+     "quantity": 26,
+     "unit_price": "27.80"
+    }
+   ]
+  },
+  {
+   "number": "P00060",
+   "supplier": "quillon",
+   "date": "2026-10-12",
+   "lines": [
+    {
+     "sku": "QT-DR-65",
+     "description": "HSS-Co twist drill 6.5 mm, DIN 338, split point, pack of 10",
+     "quantity": 75,
+     "unit_price": "18.40"
+    },
+    {
+     "sku": "QT-TP-M6",
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 153,
+     "unit_price": "9.85"
+    },
+    {
+     "sku": "QT-IN-CN",
+     "description": "Carbide turning insert CNMG 120408, steel grade, box of 10",
+     "quantity": 56,
+     "unit_price": "72.00"
+    }
+   ]
+  },
+  {
+   "number": "P00061",
+   "supplier": "kestrel",
+   "date": "2026-10-01",
+   "lines": [
+    {
+     "sku": "K-BR-6204",
+     "description": "Deep groove ball bearing 6204-2RS",
+     "quantity": 54,
+     "unit_price": "4.35"
+    },
+    {
+     "sku": "K-SL-25",
+     "description": "Shaft seal 25x40x7 NBR",
+     "quantity": 140,
+     "unit_price": "2.15"
+    },
+    {
+     "sku": "K-LB-400",
+     "description": "Lithium grease cartridge 400 g",
+     "quantity": 198,
+     "unit_price": "5.90"
+    }
+   ]
+  },
+  {
+   "number": "P00062",
+   "supplier": "kestrel",
+   "date": "2026-11-02",
+   "lines": [
+    {
+     "sku": "K-HX-M10",
+     "description": "Hex bolt M10x40, zinc plated, box of 100",
+     "quantity": 163,
+     "unit_price": "16.90"
+    }
+   ]
+  },
+  {
+   "number": "P00063",
+   "supplier": "quillon",
+   "date": "2026-10-06",
+   "lines": [
+    {
+     "sku": "QT-EM-08",
+     "description": "Solid carbide end mill 8 mm, 4 flute, TiAlN coated, 63 mm overall length",
+     "quantity": 9,
+     "unit_price": "31.20"
+    },
+    {
+     "sku": "QT-CL-01",
+     "description": "Cutting fluid concentrate, water miscible, 20 l canister",
+     "quantity": 16,
+     "unit_price": "96.00"
+    },
+    {
+     "sku": "QT-TP-M6",
+     "description": "Machine tap M6x1.0, spiral flute, HSS-E, for blind holes",
+     "quantity": 54,
+     "unit_price": "9.85"
+    },
+    {
+     "sku": "QT-DG-150",
+     "description": "Digital caliper 150 mm, IP54, with data output",
+     "quantity": 34,
+     "unit_price": "58.50"
+    }
+   ]
+  },
+  {
+   "number": "P00064",
+   "supplier": "marlowe",
+   "date": "2026-11-13",
+   "lines": [
+    {
+     "sku": "ML-TH-01",
+     "description": "Digital thermometer -50 to 300 C",
+     "quantity": 13,
+     "unit_price": "39.50"
+    },
+    {
+     "sku": "ML-PT-100",
+     "description": "Pipette tips 100-1000 ul, rack of 96",
+     "quantity": 181,
+     "unit_price": "8.90"
+    }
+   ]
+  }
+ ]
+}

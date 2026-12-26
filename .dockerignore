@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+results
+testset
+docs
+service-data
+deploy/terraform
+**/__pycache__

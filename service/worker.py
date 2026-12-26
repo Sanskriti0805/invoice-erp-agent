@@ -77,6 +77,8 @@ class Worker(threading.Thread):
 
         if res.retryable:
             what = "model" if any(r.startswith("model_error") for r in res.reasons) else "erp"
+            if what == "erp":
+                self.parts = None       # rebuild the ERP client next time: the key may have changed
             self.metrics.retry(what)
             self.store.retry_later(item["id"], delay, "; ".join(res.errors) or what)
             log.warning("dependency unavailable, will retry",

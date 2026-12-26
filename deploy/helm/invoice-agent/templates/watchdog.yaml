@@ -1,0 +1,35 @@
+{{- if .Values.watchdog.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ia.name" . }}-watchdog
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: watchdog}
+  template:
+    metadata:
+      labels:
+        {{- include "ia.labels" . | nindent 8 }}
+        app.kubernetes.io/component: watchdog
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: watchdog
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "service.watchdog"]
+          env:
+            - {name: WATCH_URL, value: "http://{{ include "ia.name" . }}:8080/health"}
+            - {name: WATCH_INTERVAL_SECONDS, value: {{ .Values.watchdog.intervalSeconds | quote }}}
+            - {name: WATCH_FAIL_AFTER, value: {{ .Values.watchdog.failAfter | quote }}}
+            - {name: ALERT_WEBHOOK_URL, value: {{ .Values.watchdog.webhookUrl | quote }}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 128Mi}
+{{- end }}

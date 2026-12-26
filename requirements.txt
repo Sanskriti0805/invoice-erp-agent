@@ -1,5 +1,5 @@
-reportlab
+# What the agent and the service need to run.
 pymupdf
-pillow
-numpy
 requests
+fastapi
+uvicorn

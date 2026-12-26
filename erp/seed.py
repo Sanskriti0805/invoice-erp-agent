@@ -7,9 +7,10 @@
 #
 # The last line printed is APIKEY=<key>; reset.py writes it to .env.
 import json
+import os
 from datetime import datetime, timedelta
 
-m = json.load(open("/mnt/data/master.json", encoding="utf-8"))
+m = json.load(open(os.environ.get("MASTER_JSON", "/mnt/data/master.json"), encoding="utf-8"))
 
 # --- company -----------------------------------------------------------------------------
 company = env.company
@@ -71,5 +72,9 @@ agent = env["res.users"].create({"name": "AP agent (bot)", "login": "ap-agent",
                                  "group_ids": [(6, 0, (groups | env.ref("base.group_user")).ids)]})
 key = env["res.users.apikeys"].with_user(agent).sudo()._generate(
     "rpc", "invoice-erp-agent", datetime.now() + timedelta(days=90))
+# A fresh Odoo database has the administrator password "admin". Replace it when one is supplied.
+if os.environ.get("ODOO_ADMIN_PASSWORD"):
+    env.ref("base.user_admin").password = os.environ["ODOO_ADMIN_PASSWORD"]
+    print("administrator password set from the environment")
 env.cr.commit()
 print("APIKEY=" + key)

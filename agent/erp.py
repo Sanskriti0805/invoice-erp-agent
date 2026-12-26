@@ -21,6 +21,17 @@ from .checks import PoLine, PurchaseOrder, Supplier
 from .normalise import Invoice
 
 
+def read_api_key() -> str:
+    """From a mounted secret file if there is one (so a rotated key is picked up), else the environment."""
+    path = os.environ.get("ODOO_API_KEY_FILE")
+    if path:
+        key = Path(path).read_text("utf-8").strip()
+        if not key:
+            raise OdooError(401, "no_api_key", f"{path} is empty: the API key has not been issued yet")
+        return key
+    return os.environ["ODOO_API_KEY"]
+
+
 def marker_text(marker: str) -> str:
     return f"invoice-agent item {marker}"
 
@@ -32,8 +43,9 @@ class OdooError(RuntimeError):
 
     @property
     def transient(self) -> bool:
-        """Unreachable, or a server-side failure: the same call may work later."""
-        return self.status == 0 or self.status >= 500
+        """Unreachable, a server-side failure, or a rejected key: the same call may work later
+        (a key can be rotated). Anything else is the ERP saying no to this request."""
+        return self.status == 0 or self.status >= 500 or self.status in (401, 403)
 
 
 class Odoo:
@@ -42,7 +54,7 @@ class Odoo:
         self.url = (url or os.environ["ODOO_URL"]).rstrip("/")
         self.session = requests.Session()
         self.session.headers.update({
-            "Authorization": f"bearer {api_key or os.environ['ODOO_API_KEY']}",
+            "Authorization": f"bearer {api_key or read_api_key()}",
             "X-Odoo-Database": db or os.environ["ODOO_DB"],
             "User-Agent": "invoice-erp-agent",
         })

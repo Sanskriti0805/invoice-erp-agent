@@ -1,0 +1,47 @@
+# The agent's own image. Build it with deploy/Dockerfile.
+image:
+  repository: invoice-agent
+  tag: "0.2.0"
+  pullPolicy: IfNotPresent
+
+# Which model reads the invoices, and where it is served.
+model:
+  provider: ollama                              # "ollama" or "bedrock"
+  ollamaUrl: http://host.docker.internal:11434  # on a laptop cluster: the model server on the host's GPU
+  text: bonsai-2:9b
+  vision: bonsai-2:9b
+  ocr: glm-ocr                                  # second reader for scans; "" switches that check off
+  bedrockRegion: ""
+  giveUpAfter: 8                                # attempts on an unreadable file before it becomes a draft
+
+# The ERP the agent posts into.
+erp:
+  # Leave empty to use the bundled demo Odoo below. For a customer's own Odoo, set the URL and
+  # the name of a Secret you created that holds its API key under the key "api-key".
+  url: ""
+  database: invoice_agent
+  reviewerLogin: admin
+  existingApiKeySecret: ""
+
+# A complete Odoo + Postgres with made-up suppliers and purchase orders, for demos and tests.
+# In a real install this is off: the customer already has an ERP.
+demoErp:
+  enabled: true
+  odooImage: odoo:20.0
+  postgresImage: postgres:16
+  storage: 2Gi
+
+# The alarm: a separate small process that asks the agent "are you healthy?".
+watchdog:
+  enabled: true
+  intervalSeconds: 15
+  failAfter: 2
+  webhookUrl: ""                                # e.g. a Slack or ntfy webhook; empty = log only
+
+storage:
+  agent: 1Gi
+
+resources:
+  agent:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}

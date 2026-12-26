@@ -1,0 +1,120 @@
+{{- if .Values.demoErp.enabled }}
+{{- $n := include "ia.name" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $n }}-db
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: db}
+  ports:
+    - {name: pg, port: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $n }}-db
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ $n }}-db
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: db}
+  template:
+    metadata:
+      labels:
+        {{- include "ia.labels" . | nindent 8 }}
+        app.kubernetes.io/component: db
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.demoErp.postgresImage }}
+          ports:
+            - {name: pg, containerPort: 5432}
+          env:
+            - {name: POSTGRES_DB, value: postgres}
+            - {name: POSTGRES_USER, value: odoo}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $n }}-credentials, key: postgres-password}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "odoo"]}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: {{ .Values.demoErp.storage }}}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $n }}-odoo-files
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: {{ .Values.demoErp.storage }}}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $n }}-odoo
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: odoo}
+  ports:
+    - {name: http, port: 8069, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $n }}-odoo
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: odoo}
+  template:
+    metadata:
+      labels:
+        {{- include "ia.labels" . | nindent 8 }}
+        app.kubernetes.io/component: odoo
+    spec:
+      securityContext: {fsGroup: 101}
+      initContainers:
+        # Odoo must not serve a half-built database: wait until the seed job has finished.
+        - name: wait-for-seed
+          image: {{ .Values.demoErp.odooImage }}
+          command: ["bash", "-c"]
+          args:
+            - >
+              until psql -h {{ $n }}-db -U odoo -d {{ .Values.erp.database }} -Atc
+              "select 1 from res_users where login='ap-agent'" 2>/dev/null | grep -q 1;
+              do echo "waiting for the seed job"; sleep 5; done
+          env:
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $n }}-credentials, key: postgres-password}}
+      containers:
+        - name: odoo
+          image: {{ .Values.demoErp.odooImage }}
+          args: ["odoo", "--db-filter=^{{ .Values.erp.database }}$", "--no-database-list"]
+          ports:
+            - {name: http, containerPort: 8069}
+          env:
+            - {name: HOST, value: {{ $n }}-db}
+            - {name: USER, value: odoo}
+            - name: PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $n }}-credentials, key: postgres-password}}
+          readinessProbe:
+            httpGet: {path: /web/health, port: http}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: files, mountPath: /var/lib/odoo}
+      volumes:
+        - name: files
+          persistentVolumeClaim: {claimName: {{ $n }}-odoo-files}
+{{- end }}

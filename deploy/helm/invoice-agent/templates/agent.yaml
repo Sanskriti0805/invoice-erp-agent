@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ia.name" . }}-queue
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.agent }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ia.name" . }}
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  replicas: 1               # the queue is one SQLite file: exactly one copy
+  strategy:
+    type: Recreate          # never two copies on the same queue, not even during an upgrade
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: agent}
+  template:
+    metadata:
+      labels:
+        {{- include "ia.labels" . | nindent 8 }}
+        app.kubernetes.io/component: agent
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: ODOO_URL, value: {{ include "ia.erpUrl" . | quote }}}
+            - {name: ODOO_DB, value: {{ .Values.erp.database | quote }}}
+            - {name: ODOO_API_KEY_FILE, value: /secrets/erp/api-key}
+            - {name: REVIEWER_LOGIN, value: {{ .Values.erp.reviewerLogin | quote }}}
+            - {name: MODEL_PROVIDER, value: {{ .Values.model.provider | quote }}}
+            - {name: OLLAMA_URL, value: {{ .Values.model.ollamaUrl | quote }}}
+            - {name: TEXT_MODEL, value: {{ .Values.model.text | quote }}}
+            - {name: VISION_MODEL, value: {{ .Values.model.vision | quote }}}
+            - {name: OCR_MODEL, value: {{ .Values.model.ocr | quote }}}
+            - {name: AWS_REGION, value: {{ .Values.model.bedrockRegion | quote }}}
+            - {name: MODEL_GIVE_UP_AFTER, value: {{ .Values.model.giveUpAfter | quote }}}
+            - {name: DATA_DIR, value: /data}
+          volumeMounts:
+            - {name: queue, mountPath: /data}
+            - {name: erp-key, mountPath: /secrets/erp, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          # Both probes ask only "is the process alive". They deliberately do NOT use /health:
+          # if the ERP is down the agent must keep accepting invoices into its queue, and a
+          # failing readiness probe would cut it off from exactly those invoices.
+          livenessProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.resources.agent | nindent 12 }}
+      volumes:
+        - name: queue
+          persistentVolumeClaim: {claimName: {{ include "ia.name" . }}-queue}
+        - name: erp-key
+          secret: {secretName: {{ include "ia.apiKeySecret" . }}}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ia.name" . }}
+  labels: {{- include "ia.labels" . | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: agent}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

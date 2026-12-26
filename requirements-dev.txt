@@ -1,0 +1,5 @@
+# Extra, only for rebuilding the test set (testset/generate.py).
+-r requirements.txt
+reportlab
+pillow
+numpy
