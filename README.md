@@ -189,12 +189,13 @@ it worked. The agent's health check was red the whole time, because it asks a qu
 cannot answer without its database. That is the failure in [`docs/INCIDENT.md`](docs/INCIDENT.md),
 reproduced and caught.
 
-**The kill drill, honestly.** In three of the six kills the agent had not yet created anything
-in Odoo and simply started over. In two it had already finished the last write before the
-process actually died. In one, a draft bill existed that this agent had created, and the retry
-found it by its marker and posted it instead of creating a second one. One hit on the dangerous
-window is thin, so the same case was also forced directly: a draft was created by hand with a
-marker and left behind; the next attempt posted that bill, and a third attempt changed nothing.
+**The kill drill, honestly.** In two of the six kills the agent had not yet created anything in
+Odoo and simply started over. In three it finished its last write in the moment before the
+process actually died. In one, a draft bill that this agent had created was already in Odoo,
+and the retry found it by its marker and posted it instead of creating a second one. One hit on
+the dangerous window is thin, so the same case was also forced directly: a draft was created by
+hand with a marker and left behind; the next attempt posted that bill, and a third attempt
+changed nothing.
 
 ### What broke in part 2, and what happens when it does
 
@@ -207,7 +208,7 @@ marker and left behind; the next attempt posted that bill, and a third attempt c
 | A crash could have left an invoice stuck for five minutes | An interrupted invoice kept its five-minute lease after the process died. | There is only ever one copy of the service, so at start-up it takes interrupted invoices back at once. Measured: 8 s from kill to posted. |
 | Two alarm timings in the first drill run were wrong | The drill's own reset took the agent down, so the alarm was already ringing when the drill began: one drill "detected" its outage in 4.9 s, another never raised a new alert. | The drill now waits until the watchdog has seen the service healthy before it breaks anything. The first run is kept as `drills-first-attempt.json`. |
 | `kind load docker-image` failed for all three images | `content digest ... not found`, a clash with Docker Desktop's image store. The cluster then tried to download a 1 GB image over a slow line. | Images are piped into the node with `docker save \| ctr images import`. |
-| The agent started before its API key existed | Health red with "the API key has not been issued yet", and the alarm fired during install. It cleared by itself about a minute after the seed job wrote the key. | Left as it is: the key is read from a mounted file, so a new key is picked up without a restart. The alarm during install is honest noise. |
+| The agent started before its API key existed | Health red with "the API key has not been issued yet", and the alarm fired during install. It cleared by itself a minute or two after the seed job wrote the key. | Left as it is: the key is read from a mounted file, so a new key is picked up without a restart. The alarm during install is honest noise. |
 | The drill script could not reset the cluster | From Python, `bash` on Windows resolved to a different bash than the one in the terminal. | The reset steps are done with `kubectl` calls from Python. |
 
 Two design choices that came out of this:
