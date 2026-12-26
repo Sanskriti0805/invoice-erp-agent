@@ -21,7 +21,7 @@ from decimal import Decimal as D
 from pathlib import Path
 
 from .checks import ErpFacts, Policy, Reason, match_lines, match_supplier, run_checks
-from .erp import Odoo, OdooError
+from .erp import Odoo, OdooError, marker_text
 from .extract import Extraction, extract
 from .models import OllamaModel
 from .normalise import Invoice, normalise
@@ -44,6 +44,8 @@ class Result:
     output_tokens: int = 0
     erp_calls: int = 0
     errors: list[str] = field(default_factory=list)
+    retryable: bool = False             # service mode: nothing final happened, try again later
+    resumed: bool = False               # service mode: picked up a bill started before a crash
 
 
 def load_env(path: Path = Path(__file__).resolve().parent.parent / ".env") -> None:
@@ -66,7 +68,13 @@ def reasons_html(reasons: list[Reason], inv: Invoice | None, mode: str) -> str:
 
 def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: OllamaModel,
             ocr_model: OllamaModel | None, policy: Policy, reviewer_id: int,
-            today: date | None = None) -> Result:
+            today: date | None = None, marker: str | None = None, service_mode: bool = False) -> Result:
+    """One invoice, start to finish.
+
+    `marker` and `service_mode` are for the always-on service (service/). With a marker, a bill
+    started before a crash is found and finished instead of duplicated. In service mode, a model
+    or ERP outage returns `retryable=True` and writes nothing final, so the queue can try again.
+    """
     t_start = time.perf_counter()
     today = today or date.today()
     erp_calls0, erp_seconds0 = erp.calls, erp.seconds
@@ -83,7 +91,23 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
     reasons: list[Reason] = []
     supplier = po = matched = None
     same_number: list[dict] = []
+    if inv is None and service_mode:
+        # The model could not be reached or returned nothing usable. Do not write to the ERP;
+        # the queue retries, and gives up into a draft bill only after its last attempt.
+        res.retryable = True
+        res.reasons = ex.problems or ["model_error:no reading"]
+        res.errors = list(res.reasons)
+        res.total_seconds = round(time.perf_counter() - t_start, 3)
+        return res
+    started = None                      # a bill this agent began for this item before a crash
     try:
+        if marker:
+            started = erp.bill_by_marker(marker)
+            if started and started["state"] == "posted":
+                res.decision, res.resumed = "post", True
+                res.bill_id, res.bill_name, res.bill_state = started["id"], started["name"] or None, "posted"
+                res.total_seconds = round(time.perf_counter() - t_start, 3)
+                return res
         if inv is None:
             reasons = [Reason(*p.partition(":")[::2]) for p in ex.problems] or [Reason("model_error", "no reading")]
         else:
@@ -92,6 +116,10 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
             po = erp.purchase_order(inv.po_number) if inv.po_number else None
             if supplier and inv.invoice_number:
                 same_number = erp.bills_with_number(supplier.id, inv.invoice_number)
+            if started:                 # our own unfinished draft is not a duplicate of itself
+                same_number = [b for b in same_number if b["id"] != started["id"]]
+                if po:
+                    po.bill_ids = [i for i in po.bill_ids if i != started["id"]]
             matched = match_lines(inv, po, policy.line_match_threshold) if po else None
             # 3. check
             reasons = run_checks(inv, ex.problems, ErpFacts(supplier, po, same_number), policy, today, matched)
@@ -101,24 +129,31 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
             # Never create a second bill for an invoice number the ERP already has.
             original = same_number[0]
             res.bill_id, res.bill_name, res.bill_state = original["id"], original["name"] or None, original["state"]
-            erp.attach_pdf(original["id"], pdf)
-            erp.note(original["id"], "<p>The invoice agent received this invoice number again "
-                                     f"({html.escape(Path(pdf).name)}). No second bill was created.</p>"
-                                     + reasons_html(reasons, inv, ex.mode))
-            erp.todo(original["id"], "Duplicate invoice received: check nothing is paid twice", reviewer_id)
+            tag = f" [{marker_text(marker)}]" if marker else ""
+            if not (marker and erp.has_note(original["id"], marker_text(marker))):   # not already done
+                erp.attach_pdf(original["id"], pdf)
+                erp.note(original["id"], "<p>The invoice agent received this invoice number again "
+                                         f"({html.escape(Path(pdf).name)}). No second bill was created.{tag}</p>"
+                                         + reasons_html(reasons, inv, ex.mode))
+                erp.todo(original["id"], "Duplicate invoice received: check nothing is paid twice", reviewer_id)
         else:
             empty = Invoice(None, None, None, None, None, [], None, None, None, None)
-            bill_id = erp.create_draft_bill(inv or empty, supplier, po, matched)
+            if started:
+                bill_id, res.resumed = started["id"], True
+            else:
+                bill_id = erp.create_draft_bill(inv or empty, supplier, po, matched, marker)
             res.bill_id = bill_id
-            erp.attach_pdf(bill_id, pdf)
+            if not (started and erp.has_attachment(bill_id, Path(pdf).name)):
+                erp.attach_pdf(bill_id, pdf)
             bill = erp.bill(bill_id)
             if inv is not None and inv.gross_total is not None:
                 if abs(D(str(bill["amount_total"])) - inv.gross_total) > policy.amount_tolerance:
                     reasons.append(Reason("erp_total_mismatch",
                                           f"Odoo computes {bill['amount_total']}, invoice says {inv.gross_total}"))
             if reasons:
-                erp.note(bill_id, reasons_html(reasons, inv, ex.mode))
-                erp.todo(bill_id, f"Review held invoice: {reasons[0].code}", reviewer_id)
+                if not (started and started["activity_ids"]):       # the to-do is the last write
+                    erp.note(bill_id, reasons_html(reasons, inv, ex.mode))
+                    erp.todo(bill_id, f"Review held invoice: {reasons[0].code}", reviewer_id)
             else:
                 erp.post_bill(bill_id)          # last step, on purpose
                 res.decision = "post"
@@ -129,6 +164,7 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
         reasons = reasons + [Reason("erp_error", str(e))]
         res.errors.append(str(e))
         res.decision = "hold"
+        res.retryable = service_mode and e.transient
         if res.bill_id:
             try:
                 st = erp.bill(res.bill_id)

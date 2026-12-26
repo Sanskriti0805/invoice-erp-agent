@@ -21,10 +21,19 @@ from .checks import PoLine, PurchaseOrder, Supplier
 from .normalise import Invoice
 
 
+def marker_text(marker: str) -> str:
+    return f"invoice-agent item {marker}"
+
+
 class OdooError(RuntimeError):
     def __init__(self, status: int, name: str, message: str):
         super().__init__(f"Odoo {status} {name}: {message}")
         self.status, self.name, self.message = status, name, message
+
+    @property
+    def transient(self) -> bool:
+        """Unreachable, or a server-side failure: the same call may work later."""
+        return self.status == 0 or self.status >= 500
 
 
 class Odoo:
@@ -118,8 +127,11 @@ class Odoo:
 
     # -- writes ------------------------------------------------------------------------
     def create_draft_bill(self, inv: Invoice, supplier: Supplier | None, po: PurchaseOrder | None,
-                          matched: list[PoLine | None] | None) -> int:
-        """A draft vendor bill holding whatever was read. Lines matched to the order are linked to it."""
+                          matched: list[PoLine | None] | None, marker: str | None = None) -> int:
+        """A draft vendor bill holding whatever was read. Lines matched to the order are linked to it.
+
+        `marker` is written into the bill's notes field so that, after a crash, the agent can find
+        the bill it had started for this invoice instead of creating a second one."""
         lines = []
         for i, ln in enumerate(inv.lines):
             pl = matched[i] if matched else None
@@ -140,7 +152,30 @@ class Odoo:
             vals["invoice_date"] = inv.invoice_date.isoformat()
         if po:
             vals["invoice_origin"] = po.number
+        if marker:
+            vals["narration"] = f"<p>{marker_text(marker)}</p>"
         return self.call("account.move", "create", vals_list=[vals])[0]
+
+    def bill_by_marker(self, marker: str) -> dict | None:
+        """The bill this agent already started for a given queue item, if any."""
+        rows = self.call("account.move", "search_read",
+                         domain=[["move_type", "=", "in_invoice"], ["narration", "ilike", marker_text(marker)]],
+                         fields=["name", "state", "ref", "amount_total", "activity_ids"], order="id", limit=1)
+        return rows[0] if rows else None
+
+    def has_attachment(self, bill_id: int, filename: str) -> bool:
+        return bool(self.call("ir.attachment", "search_count",
+                              domain=[["res_model", "=", "account.move"], ["res_id", "=", bill_id],
+                                      ["name", "=", filename]]))
+
+    def has_note(self, bill_id: int, text: str) -> bool:
+        return bool(self.call("mail.message", "search_count",
+                              domain=[["model", "=", "account.move"], ["res_id", "=", bill_id],
+                                      ["body", "ilike", text]]))
+
+    def ping(self) -> dict:
+        """One authenticated call that needs the database: proof the whole path works."""
+        return self.call("res.users", "context_get")
 
     def attach_pdf(self, bill_id: int, pdf_path: str | Path) -> int:
         p = Path(pdf_path)
