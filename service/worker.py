@@ -45,7 +45,10 @@ class Worker(threading.Thread):
         return self.parts
 
     def run(self):
-        log.info("worker started")
+        taken_back = self.store.release_interrupted()
+        log.info("worker started", extra={"attempts": taken_back} if taken_back else {})
+        if taken_back:
+            log.warning(f"{taken_back} invoice(s) were interrupted by the last shutdown and are queued again")
         while not self.stop_flag.is_set():
             item = self.store.claim()
             if item is None:

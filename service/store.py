@@ -75,18 +75,32 @@ class Store:
         return [self._row(r) for r in self._db.execute(q + " order by received_at limit ?", (*args, limit))]
 
     def claim(self, lease_seconds: float = 300) -> dict | None:
-        """Take the oldest invoice that is due. A lease marks it as ours; if this process dies,
-        the lease runs out and the invoice is picked up again."""
+        """Take the oldest unfinished invoice, if it is due.
+
+        Strictly in arrival order: if the oldest one is waiting for a retry, nothing behind it is
+        started. An outage hits every invoice alike, so nothing is lost by waiting, and arrival
+        order is what makes "the second copy of an invoice is the duplicate" true.
+        A lease marks the invoice as ours; if this process dies the lease runs out."""
         now = time.time()
         with self._lock:
             row = self._db.execute(
-                "select * from invoices where (status in ('queued','waiting') and next_attempt_at<=?) "
-                "or (status='processing' and lease_until<=?) order by received_at limit 1", (now, now)).fetchone()
+                "select * from invoices where status in ('queued','waiting','processing') "
+                "order by received_at, rowid limit 1").fetchone()
             if row is None:
+                return None
+            due = row["lease_until"] <= now if row["status"] == "processing" else row["next_attempt_at"] <= now
+            if not due:
                 return None
             self._db.execute("update invoices set status='processing', attempts=attempts+1, lease_until=? where id=?",
                              (now + lease_seconds, row["id"]))
         return self.get(row["id"])
+
+    def release_interrupted(self) -> int:
+        """At start-up: anything still marked "processing" was cut off when the last process died.
+        There is only ever one copy of the service, so it is safe to take those back at once."""
+        with self._lock:
+            cur = self._db.execute("update invoices set status='queued', lease_until=0 where status='processing'")
+        return cur.rowcount
 
     def finish(self, item_id: str, status: str, result: dict) -> None:
         assert status in FINAL

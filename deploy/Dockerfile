@@ -1,5 +1,5 @@
 # The invoice agent as a service. Build from the repository root:
-#   docker build -f deploy/Dockerfile -t invoice-agent:0.2.0 .
+#   docker build -f deploy/Dockerfile -t invoice-agent:0.2.1 .
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATA_DIR=/data

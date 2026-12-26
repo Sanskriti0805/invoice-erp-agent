@@ -1,7 +1,7 @@
 # The agent's own image. Build it with deploy/Dockerfile.
 image:
   repository: invoice-agent
-  tag: "0.2.0"
+  tag: "0.2.1"
   pullPolicy: IfNotPresent
 
 # Which model reads the invoices, and where it is served.
