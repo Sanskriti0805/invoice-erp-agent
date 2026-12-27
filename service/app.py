@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 
 from agent.run import build, load_env
 
+from .desk import router as desk_router
 from .health import check_erp, check_model, health
 from .store import Store
 from .worker import Worker
@@ -103,6 +104,7 @@ def dependency_ok(what: str) -> bool:
 worker = Worker(store, build, metrics, dependency_ok)
 
 app = FastAPI(title="invoice-erp-agent", docs_url=None, redoc_url=None)
+app.include_router(desk_router(store))
 
 
 @app.on_event("startup")

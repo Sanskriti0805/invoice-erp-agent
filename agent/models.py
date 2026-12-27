@@ -14,6 +14,23 @@ import requests
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 
 
+# US dollars per million tokens (input, output), standard paid tier. Read from
+# https://ai.google.dev/gemini-api/docs/pricing on 27 Dec 2026. Output includes thinking tokens.
+# gemini-3.8-flash doubles to (1.50, 7.50) on 1 Jan 2027: update the row, do not add a second one.
+PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50), "gemini-3.8-flash": (0.75, 3.75)}
+
+
+def log_request(provider: str, usage: "Usage", purpose: str) -> None:
+    """One line per model request, if REQUEST_LOG names a file. Never the prompt or the answer."""
+    path = os.environ.get("REQUEST_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "provider": provider,
+                                "model": usage.model, "purpose": purpose, "seconds": round(usage.seconds, 2),
+                                "input_tokens": usage.prompt_tokens, "output_tokens": usage.output_tokens,
+                                "cost_usd": None if usage.cost_usd is None else round(usage.cost_usd, 6)}) + "\n")
+
+
 @dataclass
 class Usage:
     model: str
@@ -21,12 +38,15 @@ class Usage:
     prompt_tokens: int = 0
     output_tokens: int = 0
     calls: int = 0
+    cost_usd: float | None = None       # at the provider's list price; None for a local model
 
     def add(self, other: "Usage") -> None:
         self.seconds += other.seconds
         self.prompt_tokens += other.prompt_tokens
         self.output_tokens += other.output_tokens
         self.calls += other.calls
+        if other.cost_usd is not None:
+            self.cost_usd = (self.cost_usd or 0.0) + other.cost_usd
 
 
 class ModelError(RuntimeError):
@@ -79,6 +99,7 @@ class OllamaModel:
             raise ModelError(f"{self.name}: HTTP {r.status_code}: {r.text[:300]}")
         data = r.json()
         usage = Usage(self.name, seconds, data.get("prompt_eval_count", 0), data.get("eval_count", 0), 1)
+        log_request("ollama", usage, "read" if schema else "ocr")
         try:
             return data["message"]["content"], usage
         except KeyError as e:
@@ -134,8 +155,83 @@ class BedrockModel:
             raise ModelError(f"{self.name}: {type(e).__name__}: {str(e)[:200]}") from e
 
 
+@dataclass
+class GeminiModel:
+    """A model behind Google's Gemini API. The key is read from GEMINI_API_KEY and sent as a header.
+
+    On the free tier Google may use what is sent to improve its products: synthetic invoices only."""
+    name: str
+    timeout: int = 120
+    tries: int = 5
+    max_wait: float = 65.0              # the free tier's per-minute limit clears within a minute
+
+    URL = "https://generativelanguage.googleapis.com/v1beta/models"
+
+    def _headers(self) -> dict:
+        key = os.environ.get("GEMINI_API_KEY", "")
+        if not key:
+            raise ModelError(f"{self.name}: GEMINI_API_KEY is not set")
+        return {"x-goog-api-key": key}
+
+    def generate(self, contents: list[dict], purpose: str, schema: dict | None = None, **extra) -> tuple[dict, Usage]:
+        """One generateContent call. Waits out rate limits; `seconds` is the successful attempt only."""
+        body = {"contents": contents, "generationConfig": {"temperature": 0}, **extra}
+        if schema is not None:
+            body["generationConfig"] |= {"responseMimeType": "application/json", "responseJsonSchema": schema}
+        why = ""
+        for attempt in range(self.tries):
+            t0 = time.perf_counter()
+            try:
+                r = requests.post(f"{self.URL}/{self.name}:generateContent", json=body, headers=self._headers(),
+                                  timeout=self.timeout)
+            except requests.RequestException as e:
+                why = type(e).__name__
+                time.sleep(2 ** attempt)
+                continue
+            seconds = time.perf_counter() - t0
+            if r.status_code == 200:
+                data = r.json()
+                m = data.get("usageMetadata", {})
+                usage = Usage(self.name, seconds, m.get("promptTokenCount", 0),
+                              m.get("candidatesTokenCount", 0) + m.get("thoughtsTokenCount", 0), 1)
+                if self.name in PRICES:
+                    pin, pout = PRICES[self.name]
+                    usage.cost_usd = (usage.prompt_tokens * pin + usage.output_tokens * pout) / 1e6
+                log_request("gemini", usage, purpose)
+                return data, usage
+            err = r.json().get("error", {}) if "json" in r.headers.get("content-type", "") else {}
+            why = f"HTTP {r.status_code}: {str(err.get('message', ''))[:200]}"
+            if r.status_code not in (429, 500, 503) or "PerDay" in json.dumps(err):
+                break                                   # a daily limit does not clear by waiting a minute
+            wait = next((float(d["retryDelay"].rstrip("s")) for d in err.get("details", []) if "retryDelay" in d), 2 ** attempt * 3)
+            time.sleep(min(wait + 1, self.max_wait))
+        raise ModelError(f"{self.name}: {why}")
+
+    def read(self, prompt: str, schema: dict, image_png: bytes | None = None) -> tuple[dict, Usage]:
+        parts = [{"text": prompt}]
+        if image_png is not None:
+            parts.append({"inlineData": {"mimeType": "image/png", "data": base64.b64encode(image_png).decode()}})
+        data, usage = self.generate([{"role": "user", "parts": parts}], "read", schema)
+        try:
+            text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"] if not p.get("thought"))
+            return json.loads(text), usage
+        except (KeyError, IndexError, json.JSONDecodeError) as e:
+            raise ModelError(f"{self.name}: no usable JSON in the reply ({type(e).__name__})") from e
+
+    def ping(self) -> None:
+        """Free: asks for the model's description. Proves the key and the model name, not the quota."""
+        try:
+            r = requests.get(f"{self.URL}/{self.name}", headers=self._headers(), timeout=10)
+        except requests.RequestException as e:
+            raise ModelError(f"{self.name}: {type(e).__name__}") from e
+        if r.status_code != 200:
+            raise ModelError(f"{self.name}: HTTP {r.status_code}")
+
+
 def make_model(name: str):
-    """The model class for the configured provider (MODEL_PROVIDER: "ollama" or "bedrock")."""
+    """The model class for the configured provider (MODEL_PROVIDER: "ollama", "gemini" or "bedrock")."""
+    if os.environ.get("MODEL_PROVIDER") == "gemini":
+        return GeminiModel(name)
     if os.environ.get("MODEL_PROVIDER", "ollama") == "bedrock":
         return BedrockModel(name)
     return OllamaModel(name)

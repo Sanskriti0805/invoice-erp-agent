@@ -1,5 +1,7 @@
-# Extra, only for rebuilding the test set (testset/generate.py).
+# Extra: rebuilding the test set (testset/generate.py) and running the tests.
 -r requirements.txt
 reportlab
 pillow
 numpy
+pytest
+httpx

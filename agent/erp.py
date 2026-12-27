@@ -62,6 +62,7 @@ class Odoo:
         self.calls = 0
         self.seconds = 0.0
         self._suppliers: list[Supplier] | None = None
+        self._uid: int | None = None
 
     # -- transport ---------------------------------------------------------------------
     def call(self, model: str, method: str, ids: list[int] | None = None, **params):
@@ -138,12 +139,8 @@ class Odoo:
                          fields=["name", "state", "ref", "amount_untaxed", "amount_tax", "amount_total"])[0]
 
     # -- writes ------------------------------------------------------------------------
-    def create_draft_bill(self, inv: Invoice, supplier: Supplier | None, po: PurchaseOrder | None,
-                          matched: list[PoLine | None] | None, marker: str | None = None) -> int:
-        """A draft vendor bill holding whatever was read. Lines matched to the order are linked to it.
-
-        `marker` is written into the bill's notes field so that, after a crash, the agent can find
-        the bill it had started for this invoice instead of creating a second one."""
+    @staticmethod
+    def _bill_lines(inv: Invoice, matched: list[PoLine | None] | None) -> list:
         lines = []
         for i, ln in enumerate(inv.lines):
             pl = matched[i] if matched else None
@@ -155,6 +152,35 @@ class Odoo:
                     vals["product_id"] = pl.product_id
                 vals["tax_ids"] = [[6, 0, pl.tax_ids]]
             lines.append([0, 0, vals])
+        return lines
+
+    def rewrite_draft(self, bill_id: int, inv: Invoice, supplier: Supplier, po: PurchaseOrder,
+                      matched: list[PoLine | None]) -> None:
+        """Make a draft say exactly what was just checked, with every line linked to the order.
+        Needed when the order only became available after the draft was created."""
+        self.call("account.move", "write", ids=[bill_id], vals={
+            "partner_id": supplier.id, "invoice_origin": po.number,
+            "invoice_line_ids": [[5, 0, 0]] + self._bill_lines(inv, matched)})
+
+    def last_editor(self, bill_id: int) -> int:
+        return self.call("account.move", "read", ids=[bill_id], fields=["write_uid"])[0]["write_uid"][0]
+
+    def uid(self) -> int:
+        if self._uid is None:
+            self._uid = self.ping()["uid"]
+        return self._uid
+
+    def close_todos(self, bill_id: int, feedback: str) -> None:
+        self.call("account.move", "activity_feedback", ids=[bill_id],
+                  act_type_xmlids=["mail.mail_activity_data_todo"], feedback=feedback)
+
+    def create_draft_bill(self, inv: Invoice, supplier: Supplier | None, po: PurchaseOrder | None,
+                          matched: list[PoLine | None] | None, marker: str | None = None) -> int:
+        """A draft vendor bill holding whatever was read. Lines matched to the order are linked to it.
+
+        `marker` is written into the bill's notes field so that, after a crash, the agent can find
+        the bill it had started for this invoice instead of creating a second one."""
+        lines = self._bill_lines(inv, matched)
         vals = {"move_type": "in_invoice", "invoice_line_ids": lines}
         if supplier:
             vals["partner_id"] = supplier.id

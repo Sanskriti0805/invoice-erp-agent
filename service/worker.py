@@ -34,6 +34,9 @@ from .store import Store
 
 log = logging.getLogger("worker")
 BACKOFF = [5, 15, 45, 120, 300]
+# The worker and the desk both write to the ERP. "Is it a duplicate?" and "create it" are separate
+# calls, so only one of them may be inside that sequence at a time.
+ERP_WRITES = threading.Lock()
 STRIKES = int(os.environ.get("STRIKES_BEFORE_SETTING_ASIDE", "3"))
 PROBE_EVERY = float(os.environ.get("OUTAGE_PROBE_SECONDS", "5"))
 
@@ -115,8 +118,9 @@ class Worker(threading.Thread):
             return
 
         t0 = time.perf_counter()
-        res = process(self.store.pdf_path(item["id"]), erp, text_model, vision_model, ocr_model, policy,
-                      reviewer, today=date.today(), marker=item["id"], service_mode=True)
+        with ERP_WRITES:
+            res = process(self.store.pdf_path(item["id"]), erp, text_model, vision_model, ocr_model, policy,
+                          reviewer, today=date.today(), marker=item["id"], service_mode=True)
         result = asdict(res)
         result["file"] = item["filename"]
         seconds = time.perf_counter() - t0

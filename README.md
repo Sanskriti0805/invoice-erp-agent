@@ -235,6 +235,66 @@ and the Bedrock class has never made a call. Treat both as an untested draft.
 Two smaller things in the service were only tested offline, not in the cluster: setting an
 invoice aside after three strikes, and putting a failed one back with the retry endpoint.
 
+## Part 3: letting an AI assistant in, without letting it do harm
+
+A reviewer wants to ask "why was this held?" and "post it now". This part gives an AI assistant a
+way in through an **MCP server** ([`mcp-server/`](mcp-server/), TypeScript), limited by role.
+
+| Tool | Reader | Clerk | Poster |
+|---|---|---|---|
+| `list_held_invoices`, `read_invoice`, `look_up_purchase_order` | yes | yes | yes |
+| `create_draft_bill` | no | yes | yes |
+| `post_bill` | no | no | yes |
+
+```
+assistant ──> MCP server ──────> desk (Python) ─────────> Odoo
+              scope per tool     token per role           a user per role
+              audit log          all the rules            its own permissions
+```
+
+**Three separate limits, not one.** The MCP server refuses a tool outside the caller's scope before
+running anything. If that failed, the desk ([`service/desk.py`](service/desk.py)) only knows the
+caller's own role, because the MCP server passes on the caller's token and never a stronger one.
+If that failed too, Odoo refuses: its reader user cannot write, and its clerk user can create a
+draft but not post it. The last one is checked against a real Odoo 20, not assumed.
+
+**The poster role is not a way around the rules.** `post_bill` runs every check again at that moment
+and refuses if any reason to hold remains. Overriding a hold is a person's job, in Odoo.
+
+**An assistant cannot invent an invoice and pay it.** `create_draft_bill` accepts typed fields. An
+assistant could look up a real open order, type in an invoice that matches it perfectly, and post it;
+every other check would pass. So a bill typed in without a PDF can never be posted from here.
+
+The rules exist once, in Python. The TypeScript side holds none, so the two cannot drift apart.
+
+### The tests
+
+These run by hand today; the GitHub workflow that runs them on every change is being added.
+
+- **Every role against every tool**, through a real MCP client. The expected table is written out a
+  second time in the test rather than imported, and a tool the test does not know about fails it.
+- **The desk and its refusals**: broken, duplicate, invented, edited by a person, doubtful reading.
+- **The recorded readings of the measured run, replayed** through today's code. Any decision that
+  moves fails the build. This needs no model.
+- **The whole path against a real Odoo**, started inside the test.
+- **The ten practice invoices, read live by a hosted model** (written, not run yet). GitHub's machines have no GPU, so the
+  local model is measured on the laptop and only its recorded readings run there.
+
+**Do these tests notice real damage?** [`eval/sabotage.py`](eval/sabotage.py) breaks 17 things one at
+a time in a throwaway copy. The first run noticed 16. The one it missed was the server's own expiry
+check: with it removed, expired tokens were still refused, because the MCP library checks again. It
+now has its own test.
+
+### What broke in part 3, and what happens when it does
+
+| What happened | How it showed up | What I changed |
+|---|---|---|
+| The assistant could not find invoices it was asked about | The tools took only an internal 20-character id. People say "KIC/88221". The local model got stuck on the missing id in four of ten questions. | Tools accept the invoice number. Same model, same questions: answers that passed the exact checks went from 6 to 10 of 10. The first run is kept in `results/project-3/`. |
+| An invoice number can mean two invoices | A repeated invoice keeps its own entry, so "post RE-26-10348" was ambiguous. | Reading returns both. Posting refuses and says why. It never guesses. |
+| A draft made before its order existed was not linked to that order | Posting it later would have left the order looking unbilled, and open to being billed again. | Before posting, the draft is rewritten to exactly what was just checked, linked line by line. |
+| ...but rewriting could destroy a person's work | A reviewer may have corrected the draft by hand. | If the last editor in Odoo was not one of this project's own users, the desk refuses and leaves it to them. |
+| The checks for exact values passed answers that were wrong | "Do we still have to pay it?" about a duplicate got "Yes". Another answer said "I posted the bill" and "it was refused" in one breath. | Exact checks cannot see this. It is why answers are also graded for meaning. |
+
 ## The test set
 
 60 invoices from six made-up suppliers and one made-up buyer, in five layouts, built by
@@ -298,6 +358,25 @@ anything.
 `python -m erp.reset` before every measured run: duplicates and "already billed" depend on what
 earlier invoices left behind.
 
+### The MCP server
+
+With the service running (`uvicorn service.app:app --port 8080`) and Node 22 or newer:
+
+```
+cd mcp-server && npm ci && npm run build
+npm run token -- my-assistant reader            # prints a token once; only its hash is stored
+node --env-file=../.env dist/src/main.js        # http://127.0.0.1:8090/mcp
+```
+
+Point any MCP client at that address with the token as a bearer token.
+
+### The tests
+
+```
+pip install -r requirements-dev.txt && python -m pytest
+cd mcp-server && npm test
+```
+
 ## Limits
 
 - **Synthetic invoices.** One page, clean print, one currency, one VAT rate, every invoice bills
@@ -316,6 +395,9 @@ earlier invoices left behind.
   a full disk or a slow ERP; none of those were tried.
 - **The alarm writes a log line and can call a webhook.** Nobody is paged.
 - **Terraform and the Bedrock model class have not been run yet.** See "The cloud part".
+- **Access tokens, not a login system.** The MCP server checks tokens issued at install and stored as
+  hashes. A larger install would put its identity provider behind the same function.
+- **The MCP server is not in the Helm chart yet.** It runs next to the service.
 - **Not looked at:** goods receipts (three-way match), credit notes, payments, email intake,
   multi-page invoices.
 
@@ -331,7 +413,9 @@ agent/normalise.py     numbers and dates, in code
 agent/checks.py        the rules
 agent/erp.py           the only file that talks to Odoo
 agent/run.py           one invoice, start to finish
-service/               the always-on service: queue, worker, health check, watchdog
+service/               the always-on service: queue, worker, health check, watchdog, and the assistant desk
+mcp-server/            the MCP server and a small assistant that uses it (TypeScript)
+tests/                 everything that runs without a model, plus the end-to-end test on a real Odoo
 deploy/                Dockerfile, Helm chart, local cluster (kind), Terraform (not run yet)
 docs/                  runbook, incident write-up, screenshots
 eval/                  scoring, the model comparison, the measured runs, the failure drills

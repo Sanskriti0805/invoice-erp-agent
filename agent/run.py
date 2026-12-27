@@ -42,9 +42,11 @@ class Result:
     total_seconds: float = 0.0
     prompt_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float | None = None       # list price of a hosted model; None for a local one
     erp_calls: int = 0
     errors: list[str] = field(default_factory=list)
     retryable: bool = False             # service mode: nothing final happened, try again later
+    reading_problems: list[str] = field(default_factory=list)   # why the reading itself is doubtful
     resumed: bool = False               # service mode: picked up a bill started before a crash
 
 
@@ -82,10 +84,11 @@ def process(pdf: str | Path, erp: Odoo, text_model: OllamaModel, vision_model: O
 
     # 1. read
     ex: Extraction = extract(pdf, text_model, vision_model, ocr_model)
-    res.mode, res.raw = ex.mode, ex.raw
+    res.mode, res.raw, res.reading_problems = ex.mode, ex.raw, list(ex.problems)
     if ex.usage:
         res.model_seconds = ex.usage.seconds
         res.prompt_tokens, res.output_tokens = ex.usage.prompt_tokens, ex.usage.output_tokens
+        res.cost_usd = ex.usage.cost_usd
     inv = normalise(ex.raw) if ex.raw else None
 
     reasons: list[Reason] = []

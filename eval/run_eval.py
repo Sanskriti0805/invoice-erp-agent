@@ -67,6 +67,10 @@ def summarise(rows: list[dict], meta: dict) -> dict:
             "prompt_mean": round(sum(r["prompt_tokens"] for r in rows) / n),
             "output_mean": round(sum(r["output_tokens"] for r in rows) / n),
         },
+        "list_price_usd": {
+            "per_invoice": _round(sum(r["cost_usd"] or 0 for r in rows) / n, 6),
+            "total": _round(sum(r["cost_usd"] or 0 for r in rows), 5),
+        } if any(r.get("cost_usd") for r in rows) else None,
         "gpu_energy": {
             "watt_hours_total": _round(sum(r["gpu_wh"] or 0 for r in rows), 3),
             "watt_hours_per_invoice": _round(sum(r["gpu_wh"] or 0 for r in rows) / n, 4),
@@ -106,6 +110,7 @@ def to_markdown(s: dict, rows: list[dict]) -> str:
             f"- {t['total_mean']} s on average ({t['model_mean']} s model, {t['erp_mean']} s Odoo), slowest {t['total_max']} s",
             f"- text PDFs {t['text_invoice_mean']} s, scans {t['scan_mean']} s",
             f"- {s['tokens_per_invoice']['prompt_mean']} prompt tokens and {s['tokens_per_invoice']['output_mean']} output tokens on average",
+            *([f"- ${s['list_price_usd']['per_invoice']:.5f} per invoice at the provider's list price"] if s.get("list_price_usd") else []),
             f"- {s['gpu_energy']['watt_hours_per_invoice']} Wh of GPU energy per invoice ({s['gpu_energy']['note']})", "",
             "## Every invoice", "",
             "| Id | Kind | Expected | Did | Seconds | Misread | Reasons |", "|---|---|---|---|---|---|---|"]

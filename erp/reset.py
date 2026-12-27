@@ -8,6 +8,7 @@ Every measured run starts from this state, so results do not depend on what an e
 left behind.
 """
 import argparse
+import secrets
 import subprocess
 import sys
 import time
@@ -82,6 +83,10 @@ def main():
         if not keys:
             sys.exit(f"seeding failed:\n{out[-3000:]}")
         set_env("ODOO_API_KEY", keys[-1])
+        for tag, name in [("READERKEY=", "ODOO_READER_KEY"), ("CLERKKEY=", "ODOO_CLERK_KEY")]:
+            set_env(name, next(ln.split("=", 1)[1].strip() for ln in out.splitlines() if ln.startswith(tag)))
+        for role in ("READER", "CLERK", "POSTER"):          # what the MCP server uses to reach the desk
+            set_env(f"DESK_TOKEN_{role}", secrets.token_urlsafe(32))
         psql(f'create database "{SNAPSHOT}" template "{DB}"')
         print("seeded and snapshotted")
     else:

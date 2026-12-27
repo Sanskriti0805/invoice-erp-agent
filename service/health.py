@@ -33,26 +33,26 @@ def check_erp(erp: Odoo) -> dict:
         return {"ok": False, "ms": round((time.perf_counter() - t0) * 1000), "error": str(e)[:300]}
 
 
-_bedrock_cache: dict = {"at": 0.0, "result": None}
+_hosted_cache: dict = {"at": 0.0, "result": None}
 
 
-def check_bedrock(model) -> dict:
-    """One real one-token call, repeated at most every five minutes: it costs money to ask."""
-    if _bedrock_cache["result"] and time.time() - _bedrock_cache["at"] < 300 and _bedrock_cache["result"]["ok"]:
-        return {**_bedrock_cache["result"], "cached": True}
+def check_hosted(model) -> dict:
+    """Ask the hosted provider, at most every five minutes while it is fine: asking may cost money."""
+    if _hosted_cache["result"] and time.time() - _hosted_cache["at"] < 300 and _hosted_cache["result"]["ok"]:
+        return {**_hosted_cache["result"], "cached": True}
     t0 = time.perf_counter()
     try:
         model.ping()
         out = {"ok": True, "ms": round((time.perf_counter() - t0) * 1000)}
     except Exception as e:
         out = {"ok": False, "ms": round((time.perf_counter() - t0) * 1000), "error": str(e)[:300]}
-    _bedrock_cache.update(at=time.time(), result=out)
+    _hosted_cache.update(at=time.time(), result=out)
     return out
 
 
 def check_model(needed: list[str], model=None) -> dict:
-    if os.environ.get("MODEL_PROVIDER", "ollama") == "bedrock":
-        return check_bedrock(model)
+    if os.environ.get("MODEL_PROVIDER", "ollama") != "ollama":
+        return check_hosted(model)
     t0 = time.perf_counter()
     try:
         r = requests.get(f"{OLLAMA_URL}/api/tags", timeout=5)

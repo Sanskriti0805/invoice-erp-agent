@@ -1,0 +1,104 @@
+[
+ {
+  "broken": "arithmetic is never checked",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_poster_cannot_post_a_broken_invoice[P05-arithmetic_mismatch]"
+ },
+ {
+  "broken": "totals may be off by 500",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_poster_cannot_post_a_broken_invoice[P05-arithmetic_mismatch]"
+ },
+ {
+  "broken": "billing more units than ordered is fine",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_poster_cannot_post_a_broken_invoice[P03-quantity_over_po]"
+ },
+ {
+  "broken": "a price 6% too high is fine",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_replay.py::test_decisions_do_not_move[test] - AssertionErro..."
+ },
+ {
+  "broken": "another supplier's order is accepted",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_replay.py::test_decisions_do_not_move[test] - assert not [(..."
+ },
+ {
+  "broken": "dates are read month first",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_poster_cannot_post_a_duplicate - AssertionErr..."
+ },
+ {
+  "broken": "values need not be on the page",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_a_doubtful_reading_stays_doubtful - assert (2..."
+ },
+ {
+  "broken": "the desk posts without re-checking",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_poster_cannot_post_a_broken_invoice[P03-quantity_over_po]"
+ },
+ {
+  "broken": "typed-in invoices count as documents",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_an_invented_invoice_cannot_be_posted - assert..."
+ },
+ {
+  "broken": "clerks may post, at the desk",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_every_role_on_every_route[POST-/post-poster-clerk]"
+ },
+ {
+  "broken": "a person's edits are overwritten",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_desk.py::test_a_draft_a_person_has_edited_is_theirs - asser..."
+ },
+ {
+  "broken": "a later invoice may overtake a waiting one",
+  "suite": "python",
+  "noticed": true,
+  "first_failure": "FAILED tests/test_queue.py::test_strict_arrival_order_and_crash_recovery - As..."
+ },
+ {
+  "broken": "clerks get the posting scope",
+  "suite": "typescript",
+  "noticed": true,
+  "first_failure": "✖ clerk may NOT call post_bill (35.6041ms)"
+ },
+ {
+  "broken": "post_bill asks for the wrong scope",
+  "suite": "typescript",
+  "noticed": true,
+  "first_failure": "✖ reader may NOT call post_bill (22.9977ms)"
+ },
+ {
+  "broken": "expired tokens still work",
+  "suite": "typescript",
+  "noticed": false,
+  "first_failure": null
+ },
+ {
+  "broken": "every call uses the strongest desk token",
+  "suite": "typescript",
+  "noticed": true,
+  "first_failure": "✖ reader may call list_held_invoices (59.293ms)"
+ },
+ {
+  "broken": "a refusal looks like a success",
+  "suite": "typescript",
+  "noticed": true,
+  "first_failure": "✖ a refusal by the checks reaches the assistant as a refusal, with the reasons (28.3991ms)"
+ }
+]

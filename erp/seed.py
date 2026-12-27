@@ -72,6 +72,15 @@ agent = env["res.users"].create({"name": "AP agent (bot)", "login": "ap-agent",
                                  "group_ids": [(6, 0, (groups | env.ref("base.group_user")).ids)]})
 key = env["res.users.apikeys"].with_user(agent).sudo()._generate(
     "rpc", "invoice-erp-agent", datetime.now() + timedelta(days=90))
+# Two more users for the assistant desk (service/desk.py), each with less power than the agent:
+#   ap-reader  can read bills and orders; Odoo refuses any write
+#   ap-clerk   can also create draft bills; Odoo refuses to let it post one
+for login, name, group, tag in [("ap-reader", "AP desk reader (bot)", "account.group_account_readonly", "READERKEY"),
+                                ("ap-clerk", "AP desk clerk (bot)", "purchase.group_purchase_user", "CLERKKEY")]:
+    user = env["res.users"].create({"name": name, "login": login,
+                                    "group_ids": [(6, 0, (env.ref(group) | env.ref("base.group_user")).ids)]})
+    print(tag + "=" + env["res.users.apikeys"].with_user(user).sudo()._generate(
+        "rpc", f"invoice-erp-agent {login}", datetime.now() + timedelta(days=90)))
 # A fresh Odoo database has the administrator password "admin". Replace it when one is supplied.
 if os.environ.get("ODOO_ADMIN_PASSWORD"):
     env.ref("base.user_admin").password = os.environ["ODOO_ADMIN_PASSWORD"]

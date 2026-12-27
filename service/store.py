@@ -67,6 +67,14 @@ class Store:
                              (item_id, filename, sha256, time.time(), "queued"))
         return self.get(item_id)
 
+    def add_typed(self, item_id: str, label: str, result: dict) -> dict:
+        """An invoice entered as fields, without a PDF. It is final from the start: always held."""
+        with self._lock:
+            self._db.execute("insert into invoices (id, filename, sha256, received_at, status) values (?,?,?,?,?)",
+                             (item_id, label, "", time.time(), "processing"))
+        self.finish(item_id, "held", result)
+        return self.get(item_id)
+
     def get(self, item_id: str) -> dict | None:
         row = self._db.execute("select * from invoices where id=?", (item_id,)).fetchone()
         return self._row(row)
