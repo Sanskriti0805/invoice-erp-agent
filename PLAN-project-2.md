@@ -1,6 +1,9 @@
 # Project 2 plan: install it the way a customer would run it
 
-Written 26 Dec 2026. Nothing in this plan is built yet. For Sanskriti to approve or change.
+Written 26 Dec 2026, approved the same day.
+
+**Outcome, 27 Dec 2026:** everything on the laptop was built and measured as planned. The AWS
+part is written and validated but postponed: nothing has been created on AWS.
 
 **Your choices:** run the cloud part for real on AWS and delete it afterwards · approve this
 plan once, then I build to the end and only stop for things that need you.

@@ -220,6 +220,21 @@ Two design choices that came out of this:
   (`POST /invoices/<id>/retry` puts it back). Held invoices are quiet: they are in Odoo, where
   the reviewer works.
 
+### The cloud part: written, not run yet
+
+[`deploy/terraform/`](deploy/terraform/) is a Terraform module for one AWS server that installs
+the same chart on a single-node Kubernetes: no inbound ports at all (access only through AWS
+Systems Manager), an instance role that may invoke exactly the listed Bedrock models, an
+encrypted disk, and a timer that terminates the server after four hours whatever happens.
+[`agent/models.py`](agent/models.py) has a Bedrock model class for it, since a cloud server
+has no GPU.
+
+**None of this has been run yet.** `terraform validate` passes. Nothing has been created on AWS,
+and the Bedrock class has never made a call. Treat both as an untested draft.
+
+Two smaller things in the service were only tested offline, not in the cluster: setting an
+invoice aside after three strikes, and putting a failed one back with the retry endpoint.
+
 ## The test set
 
 60 invoices from six made-up suppliers and one made-up buyer, in five layouts, built by
@@ -300,6 +315,7 @@ earlier invoices left behind.
 - **The drills ran on one laptop node.** Stopping a pod is not the same as a network partition,
   a full disk or a slow ERP; none of those were tried.
 - **The alarm writes a log line and can call a webhook.** Nobody is paged.
+- **Terraform and the Bedrock model class have not been run yet.** See "The cloud part".
 - **Not looked at:** goods receipts (three-way match), credit notes, payments, email intake,
   multi-page invoices.
 
@@ -315,7 +331,10 @@ agent/normalise.py     numbers and dates, in code
 agent/checks.py        the rules
 agent/erp.py           the only file that talks to Odoo
 agent/run.py           one invoice, start to finish
-eval/                  scoring, the model comparison, the measured run, GPU power sampling
+service/               the always-on service: queue, worker, health check, watchdog
+deploy/                Dockerfile, Helm chart, local cluster (kind), Terraform (not run yet)
+docs/                  runbook, incident write-up, screenshots
+eval/                  scoring, the model comparison, the measured runs, the failure drills
 results/               raw output of every run
-PLAN.md                the plan this was built from
+PLAN*.md               the plans this was built from
 ```
