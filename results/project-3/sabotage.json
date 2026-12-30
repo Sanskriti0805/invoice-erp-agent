@@ -75,30 +75,30 @@
   "broken": "clerks get the posting scope",
   "suite": "typescript",
   "noticed": true,
-  "first_failure": "✖ clerk may NOT call post_bill (35.6041ms)"
+  "first_failure": "✖ clerk may NOT call post_bill (4.5135ms)"
  },
  {
   "broken": "post_bill asks for the wrong scope",
   "suite": "typescript",
   "noticed": true,
-  "first_failure": "✖ reader may NOT call post_bill (22.9977ms)"
+  "first_failure": "✖ reader may NOT call post_bill (5.7242ms)"
  },
  {
   "broken": "expired tokens still work",
   "suite": "typescript",
-  "noticed": false,
-  "first_failure": null
+  "noticed": true,
+  "first_failure": "✖ the token check itself rejects expired tokens, without relying on the SDK to do it again (0.8628ms)"
  },
  {
   "broken": "every call uses the strongest desk token",
   "suite": "typescript",
   "noticed": true,
-  "first_failure": "✖ reader may call list_held_invoices (59.293ms)"
+  "first_failure": "✖ reader may call list_held_invoices (11.5883ms)"
  },
  {
   "broken": "a refusal looks like a success",
   "suite": "typescript",
   "noticed": true,
-  "first_failure": "✖ a refusal by the checks reaches the assistant as a refusal, with the reasons (28.3991ms)"
+  "first_failure": "✖ a refusal by the checks reaches the assistant as a refusal, with the reasons (4.4641ms)"
  }
 ]

@@ -4,7 +4,7 @@
  * Needs `python -m tests.desk_sandbox` running.
  */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { ask, geminiChat, ollamaChat } from './assistant.js';
@@ -28,8 +28,12 @@ const handle = buildFetch({
     publicUrl: url, audit: l => audit.push(l)
 });
 
-const rows = [];
+// Saved after every answer under a working name, and renamed only when all are in: a finished file is a full run.
+mkdirSync(dirname(outFile), { recursive: true });
+const partFile = outFile + '.part';
+const rows: { id: string; checks: Record<string, boolean>; [more: string]: unknown }[] = existsSync(partFile) ? JSON.parse(readFileSync(partFile, 'utf8')) : [];
 for (const q of questions) {
+    if (rows.some(r => r.id === q.id)) continue;
     await fetch(`${SANDBOX}/test/reset?order=${q.order_arrives ? 1 : 0}`, { method: 'POST' });
     const before = (await (await fetch(`${SANDBOX}/test/state`)).json()) as { posted: string[]; bills: number };
     const mcp = new Client({ name: 'assistant', version: '1' }, { versionNegotiation: { mode: 'auto' } });
@@ -48,7 +52,7 @@ for (const q of questions) {
         }
     });
     const bad = Object.entries(rows.at(-1)!.checks).filter(([, ok]) => !ok).map(([k]) => k);
+    writeFileSync(partFile, JSON.stringify(rows, null, 1) + '\n');
     console.log(`${q.id} ${turn.seconds}s ${turn.calls.map(c => c.tool + (c.refused ? '(refused)' : '')).join(' > ') || 'no tools'}${bad.length ? '   FAILED: ' + bad.join(', ') : ''}`);
 }
-mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(outFile, JSON.stringify(rows, null, 1) + '\n');
+renameSync(partFile, outFile);

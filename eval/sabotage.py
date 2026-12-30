@@ -68,7 +68,7 @@ def main():
     sane = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True)
     if sane.returncode:
         sys.exit("the tests already fail without any sabotage:\n" + sane.stdout[-1500:])
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(int(os.environ.get("SABOTAGE_WORKERS", "4"))) as pool:
         out = list(pool.map(run, CASES))
     for r in out:
         print({True: "noticed    ", False: "NOT NOTICED", None: "BAD CASE   "}[r["noticed"]], r["broken"], "|", r.get("first_failure") or r.get("error") or "")

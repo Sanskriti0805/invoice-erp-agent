@@ -2,6 +2,10 @@
 
 Written and approved 27 Dec 2026.
 
+**Outcome, 31 Dec 2026:** built as planned, with two differences. The grading of 20 answers by hand
+was dropped, so the AI judge is not validated and never fails a build. The GitHub workflow is written
+but was not yet running when this note was made.
+
 **Your choices:** Google Gemini's free tier as the second model provider · you grade about 20
 answers by hand · approve once, then I build through (as you chose for projects 2 and 3).
 

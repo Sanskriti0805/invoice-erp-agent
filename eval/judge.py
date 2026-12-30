@@ -1,16 +1,17 @@
-"""One model grades another's answers, and a person's grades show whether that grader can be trusted.
+"""One model grades the meaning of another's answers.   python -m eval.judge
 
-    python -m eval.judge            grade every answer in results/project-3/assistant-*.json
-    python -m eval.judge --compare  compare the judge with the human grades
+Grades every answer in results/project-3/assistant-*.json into judge.json. The judge sees the question,
+the facts an answer must agree with, and the answer. It is not told which model wrote it.
 
-The judge sees the question, the facts an answer must agree with, and the answer. It is not told
-which model wrote it. Until it agrees with a person often enough (MIN_AGREEMENT), its score is
-printed but may not fail a build.
+NOT VALIDATED: no person has graded the same answers, so nobody knows how often this judge is right.
+Its marks are a pointer to answers worth reading. It never fails a build.
 """
-import argparse
+import hashlib
 import json
 import os
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from agent.models import GeminiModel
@@ -19,7 +20,6 @@ from agent.run import load_env
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results" / "project-3"
 JUDGE = "gemini-3.8-flash"
-MIN_AGREEMENT = 0.85
 SCHEMA = {"type": "object", "properties": {
     "why": {"type": "string", "description": "One sentence."},
     "correct": {"type": "boolean"}}, "required": ["why", "correct"]}
@@ -56,41 +56,30 @@ def facts() -> dict[str, list[str]]:
     return {q["id"]: q["facts"] for q in json.loads((ROOT / "eval/assistant/questions.json").read_text("utf-8"))}
 
 
-def grade(rows: list[dict]) -> dict[str, dict]:
-    model, f, out = GeminiModel(JUDGE), facts(), {}
-    for r in rows:
+def grade(rows: list[dict], path: Path, workers: int = 5) -> None:
+    """Five at a time, each saved as it arrives, so a run that is cut short can be continued."""
+    model, f, lock = GeminiModel(JUDGE, timeout=300), facts(), threading.Lock()
+    out = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    stamp = {r["key"]: hashlib.sha256((r["answer"] + "".join(f[r["id"]])).encode()).hexdigest()[:12] for r in rows}
+    todo = [r for r in rows if out.get(r["key"], {}).get("of") != stamp[r["key"]]]     # new or changed answers only
+
+    def one(r):
         prompt = PROMPT.format(question=r["question"], facts="\n".join("- " + x for x in f[r["id"]]), answer=r["answer"] or "(no answer)")
         got, usage = model.read(prompt, SCHEMA)
-        out[r["key"]] = {"correct": got["correct"], "why": got["why"], "cost_usd": usage.cost_usd}
-        print(f"{r['key']:14} {'correct' if got['correct'] else 'WRONG  '}  {got['why'][:140]}", flush=True)
-    return out
+        with lock:
+            out[r["key"]] = {"correct": got["correct"], "why": got["why"], "cost_usd": usage.cost_usd, "of": stamp[r["key"]]}
+            path.write_text(json.dumps(dict(sorted(out.items())), indent=1, ensure_ascii=False), "utf-8")
+            print(f"{len(out)} of {len(rows)} graded", flush=True)
 
-
-def compare(judge: dict, human: dict) -> dict:
-    keys = sorted(set(judge) & set(human))
-    j, h = [judge[k]["correct"] for k in keys], [human[k]["correct"] for k in keys]
-    n = len(keys)
-    agree = sum(a == b for a, b in zip(j, h))
-    return {"graded_by_both": n, "agree": agree, "agreement": round(agree / n, 3) if n else None,
-            "judge_passed_what_the_person_failed": [k for k, a, b in zip(keys, j, h) if a and not b],
-            "judge_failed_what_the_person_passed": [k for k, a, b in zip(keys, j, h) if not a and b],
-            "person_said_correct": sum(h), "judge_said_correct": sum(j),
-            "judge_may_fail_a_build": bool(n >= 20 and agree / n >= MIN_AGREEMENT)}
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, todo))
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--compare", action="store_true")
-    args = ap.parse_args()
     load_env()
-    if args.compare:
-        res = compare(json.loads((OUT / "judge.json").read_text("utf-8")), json.loads((OUT / "human-grades.json").read_text("utf-8")))
-        (OUT / "judge-vs-human.json").write_text(json.dumps(res, indent=1), "utf-8")
-        print(json.dumps(res, indent=1))
-        return
     if not os.environ.get("GEMINI_API_KEY"):
         sys.exit("GEMINI_API_KEY is not set")
-    (OUT / "judge.json").write_text(json.dumps(grade(answers()), indent=1, ensure_ascii=False), "utf-8")
+    grade(answers(), OUT / "judge.json")
 
 
 if __name__ == "__main__":

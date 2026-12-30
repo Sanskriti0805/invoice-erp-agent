@@ -75,9 +75,17 @@ export function geminiChat(model: string, key: string): ChatFactory {
         return {
             async step() {
                 for (let attempt = 0; ; attempt++) {
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-                        method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: body()
-                    });
+                    let res: Response;
+                    try {
+                        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                            method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: body()
+                        });
+                    } catch (e) {
+                        // The connection dropped. Asking again is safe: a model step changes nothing, only tools do.
+                        if (attempt >= 4) throw e;
+                        await new Promise(r => setTimeout(r, 1000 * 2 ** attempt));
+                        continue;
+                    }
                     if (!res.ok) {
                         const text = await res.text();
                         if (![429, 500, 503].includes(res.status) || text.includes('PerDay') || attempt >= 4) {

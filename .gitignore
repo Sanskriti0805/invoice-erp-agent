@@ -4,3 +4,4 @@ __pycache__/
 .env
 linkedin-post-DRAFT.md
 service-data/
+*.part
